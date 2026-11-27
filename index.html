@@ -23,17 +23,19 @@
             <main class="flex-grow-1">
                 <section class="page-intro pt-5 pb-4" aria-labelledby="page-title">
                     <p class="eyebrow small text-uppercase fw-semibold text-success mb-2">
-                        {{ currentView === 'groceries' ? 'Dit køkken' : (currentView === 'recipes' ? 'Madspiration' : 'Ny vare') }}
+                        {{ currentView === 'groceries' ? 'Dit køkken' : (currentView === 'recipes' || currentView === 'add-recipe' ? 'Madspiration' : 'Ny vare') }}
                     </p>
                     <h1 id="page-title" class="fw-semibold mb-2">
-                        {{ currentView === 'groceries' ? 'Varer' : (currentView === 'recipes' ? 'Opskrifter' : 'Tilføj vare') }}
+                        {{ currentView === 'groceries' ? 'Varer' : (currentView === 'recipes' ? 'Opskrifter' : (currentView === 'add-recipe' ? 'Tilføj opskrift' : 'Tilføj vare')) }}
                     </h1>
                     <p class="intro-copy text-secondary mb-0">
                         {{ currentView === 'groceries'
                         ? 'Hold styr på, hvad du har i dit køkken.'
                         : (currentView === 'recipes'
                             ? 'Find opskrifter, der får mest muligt ud af dine ingredienser.'
-                            : 'Registrer en ny vare i dit køkken.') }}
+                            : (currentView === 'add-recipe'
+                                ? 'Saml dine idéer til nye opskrifter.'
+                                : 'Registrer en ny vare i dit køkken.')) }}
                     </p>
                 </section>
 
@@ -46,6 +48,13 @@
                 <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList"
                     :is-demo-data="recipeDataIsDemo">
                 </recipe-view>
+                <add-recipe-view v-else-if="currentView === 'add-recipe'"
+                    :is-submitting="recipeIsSubmitting"
+                    :post-message="recipePostMessage"
+                    :post-error="recipePostError"
+                    :available-ingredients="availableIngredients"
+                    @submit-recipe="addRecipe">
+                </add-recipe-view>
                 <add-item-view v-else
                     :is-submitting="isSubmitting"
                     :post-message="postMessage"
@@ -67,6 +76,7 @@
     <script src="./components/EditItemModal.js"></script>
     <script src="./components/GroceryTable.js"></script>
     <script src="./components/RecipeView.js"></script>
+    <script src="./components/AddRecipeView.js"></script>
     <script src="./components/AddItemView.js"></script>
 
     <!-- Mount App -->

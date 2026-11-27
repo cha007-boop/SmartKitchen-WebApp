@@ -70,6 +70,9 @@ const app = Vue.createApp({
             isSubmitting: false,
             postMessage: '',
             postError: '',
+            recipeIsSubmitting: false,
+            recipePostMessage: '',
+            recipePostError: '',
             errorMessage: '',
 
         }
@@ -130,6 +133,30 @@ const app = Vue.createApp({
                 .finally(() => {
                     this.isSubmitting = false
                 })
+        },
+        addRecipe(recipe) {
+            const name = recipe.name.trim()
+            if (!name) {
+                this.recipePostError = 'Opskriftens navn skal udfyldes.'
+                this.recipePostMessage = ''
+                return
+            }
+            if (!Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) {
+                this.recipePostError = 'Tilføj mindst én ingrediens til opskriften.'
+                this.recipePostMessage = ''
+                return
+            }
+
+            this.recipePostError = ''
+            this.recipePostMessage = ''
+            this.recipeList.push({
+                id: Math.max(0, ...this.recipeList.map((item) => Number(item.id) || 0)) + 1,
+                name,
+                description: recipe.description.trim(),
+                type: recipe.type.trim() || 'Andet',
+                ingredients: [...recipe.ingredients],
+            })
+            this.recipePostMessage = 'Opskriften blev tilføjet til denne session.'
         },
         completePostItem(response, message) {
             if (response.data) {
@@ -361,6 +388,13 @@ const app = Vue.createApp({
         },
     },
     computed: {
+        availableIngredients() {
+            return [...new Set(this.groceryList
+                .map((item) => item.ingredient)
+                .filter((ingredient) => typeof ingredient === 'string' && ingredient.trim())
+                .map((ingredient) => ingredient.trim()))]
+                .sort((first, second) => first.localeCompare(second, 'da'))
+        },
         myComputed() {
             return ''
         },
