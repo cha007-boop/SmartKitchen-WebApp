@@ -4,6 +4,8 @@ const baseURL = "https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynor
 // 1. MyMemory: https://api.mymemory.translated.net/get (params: { q, langpair: 'en|da' })
 // 2. Google Translate (gtx): https://translate.googleapis.com/translate_a/single (params: { client: 'gtx', sl: 'en', tl: 'da', dt: 't', q })
 
+const tokenName = 'userInfo'
+
 const app = Vue.createApp({
     data() {
         return {
@@ -93,10 +95,20 @@ const app = Vue.createApp({
             postMessage: '',
             postError: '',
             errorMessage: '',
+
+            userInfo: null
+        }
+    },
+    created() {
+        const userInfoStr = sessionStorage.getItem(tokenName);
+        if (userInfoStr != null) {
+            this.userInfo = JSON.parse(userInfoStr);
         }
     },
     mounted() {
-        this.getAll()
+        if (this.userInfo?.token) {
+            this.getAll()
+        }
     },
     computed: {
         myComputed() {
@@ -104,6 +116,15 @@ const app = Vue.createApp({
         },
     },
     methods: {
+        login(userInfo) {
+            this.userInfo = userInfo
+            this.getAll()
+        },
+        logout() {
+            this.userInfo = null
+            this.groceryList = []
+            this.errorMessage = ''
+        },
         toApiItem(item) {
             return {
                 id: item.id,
@@ -119,8 +140,17 @@ const app = Vue.createApp({
                 return
             }
 
+            if (!this.userInfo?.token) {
+                this.groceryList = []
+                return
+            }
+
             axios
-                .get(baseURL)
+                .get(baseURL, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     this.groceryList = response.data.filter((item) => Number(item.quantity) > 0)
                     this.errorMessage = ''
@@ -147,7 +177,11 @@ const app = Vue.createApp({
             this.postMessage = ''
             this.postError = ''
             axios
-                .post(`${baseURL.replace(/\/+$/, '')}/Manuel`, request)
+                .post(`${baseURL.replace(/\/+$/, '')}/Manuel`, request, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     if (!response.data) {
                         this.postError = 'The API did not return an item. Check the details and try again.'
@@ -217,7 +251,11 @@ const app = Vue.createApp({
             const updatedItem = { id, ...this.editItem }
 
             axios
-                .put(baseURL + id, updatedItem)
+                .put(baseURL + id, updatedItem, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     const index = this.groceryList.findIndex((item) => item.id === id)
                     if (index !== -1) {
@@ -268,7 +306,11 @@ const app = Vue.createApp({
             this.isUpdating = true
             this.updateError = ''
             axios
-                .put(baseURL + item.id, updatedItem)
+                .put(baseURL + item.id, updatedItem, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     if (updatedQuantity === 0) {
                         this.groceryList = this.groceryList.filter((grocery) => grocery.id !== item.id)
@@ -316,7 +358,11 @@ const app = Vue.createApp({
 
             if (remainingQuantity === 0) {
                 axios
-                    .put(baseURL + item.id, { ...this.toApiItem(item), quantity: 0 })
+                    .put(baseURL + item.id, { ...this.toApiItem(item), quantity: 0 }, {
+                        headers: {
+                            'Authorization': 'Bearer ' + this.userInfo.token
+                        }
+                    })
                     .then(() => {
                         this.groceryList = this.groceryList.filter((grocery) => grocery.id !== item.id)
                         this.removeCompleted += 1
@@ -333,7 +379,11 @@ const app = Vue.createApp({
 
             const updatedItem = { ...this.toApiItem(item), quantity: remainingQuantity }
             axios
-                .put(baseURL + item.id, updatedItem)
+                .put(baseURL + item.id, updatedItem, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     const index = this.groceryList.findIndex((grocery) => grocery.id === item.id)
                     if (index !== -1) {
@@ -364,7 +414,11 @@ const app = Vue.createApp({
             this.deleteError = ''
 
             axios
-                .delete(baseURL + item.id)
+                .delete(baseURL + item.id, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then(() => {
                     this.groceryList = this.groceryList.filter((grocery) => grocery.id !== item.id)
                     const modalEl = document.getElementById('deleteModal')
