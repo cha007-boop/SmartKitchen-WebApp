@@ -1,7 +1,7 @@
 const apiBaseURL = 'https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/'
 const baseURL = `${apiBaseURL}groceries/`
 const recipeReadURL = `${baseURL}recipes`
-const recipeCreateURL = `${apiBaseURL}recipes/`
+const recipeCreateURL = `${apiBaseURL}recipes/Manuel`
 
 const app = Vue.createApp({
     data() {
@@ -224,7 +224,7 @@ const app = Vue.createApp({
                 })
                 .catch((error) => {
                     this.recipePostError = error.response?.status === 404
-                        ? 'API’et mangler opskriftens POST-endpoint. Udgiv backendens RecipesController, og prøv igen.'
+                        ? 'Opskrifts-endpointet blev ikke fundet. Kontrollér, at RecipesController er udgivet til API’et.'
                         : this.getRequestErrorMessage(error)
                 })
                 .finally(() => {
