@@ -46,14 +46,15 @@
                     @edit-modal-open="updateError = ''">
                 </grocery-table>
                 <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList"
-                    :is-demo-data="recipeDataIsDemo">
+                    :is-demo-data="recipeDataIsDemo" :error-message="recipeApiError">
                 </recipe-view>
                 <add-recipe-view v-else-if="currentView === 'add-recipe'"
                     :is-submitting="recipeIsSubmitting"
                     :post-message="recipePostMessage"
                     :post-error="recipePostError"
+                    :api-configured="recipeApiConfigured"
                     :available-ingredients="availableIngredients"
-                    @submit-recipe="addRecipe">
+                    @submit-recipe="postRecipe">
                 </add-recipe-view>
                 <add-item-view v-else
                     :is-submitting="isSubmitting"

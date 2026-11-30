@@ -3,6 +3,7 @@ app.component('add-recipe-view', {
         isSubmitting: Boolean,
         postMessage: String,
         postError: String,
+        apiConfigured: Boolean,
         availableIngredients: {
             type: Array,
             default: () => [],
@@ -28,6 +29,10 @@ app.component('add-recipe-view', {
             const normalizedIngredient = ingredient.toLocaleLowerCase('da')
             if (!ingredient || this.recipe.ingredients.some((existingIngredient) =>
                 existingIngredient.toLocaleLowerCase('da') === normalizedIngredient)) {
+                return
+            }
+            if (this.recipe.ingredients.length >= 20) {
+                this.validationError = 'En opskrift kan højst have 20 ingredienser.'
                 return
             }
 
@@ -77,8 +82,8 @@ app.component('add-recipe-view', {
             </div>
 
             <form class="add-recipe-form p-4" @submit.prevent="submitRecipe">
-                <div class="api-notice alert alert-info py-2 mb-4" role="status">
-                    Opskrifter gemmes kun i denne session og forsvinder, når siden genindlæses.
+                <div v-if="!apiConfigured" class="api-notice alert alert-info py-2 mb-4" role="status">
+                    Opskriften kan først gemmes, når URL-adressen til SmartKitchen-API’en er konfigureret.
                 </div>
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -132,7 +137,7 @@ app.component('add-recipe-view', {
                 <div v-if="postError" class="alert alert-danger mt-4 mb-0" role="alert">{{ postError }}</div>
 
                 <div class="d-flex justify-content-end mt-4">
-                    <button class="btn btn-success px-4" type="submit" :disabled="isSubmitting">
+                    <button class="btn btn-success px-4" type="submit" :disabled="isSubmitting || !apiConfigured">
                         {{ isSubmitting ? 'Gemmer...' : 'Gem opskrift' }}
                     </button>
                 </div>
