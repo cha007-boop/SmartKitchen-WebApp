@@ -3,10 +3,6 @@ const recipeURL2 = 'http://localhost:5231/api/recipes/manuel'
 const baseURL = `${apiBaseURL}groceries`
 const recipeReadURL = `${apiBaseURL}recipes`
 const recipeCreateURL = `${apiBaseURL}recipes/Manuel`
-// Saved translation API endpoints for later:
-// 1. MyMemory: https://api.mymemory.translated.net/get (params: { q, langpair: 'en|da' })
-// 2. Google Translate (gtx): https://translate.googleapis.com/translate_a/single (params: { client: 'gtx', sl: 'en', tl: 'da', dt: 't', q })
-
 const tokenName = 'userInfo'
 
 const app = Vue.createApp({
@@ -224,34 +220,71 @@ const app = Vue.createApp({
                     : [],
             }
         },
+                async translateToEnglish(text) {
+            const word = text.trim()
+            if (!word) {
+                return word
+            }
+
+            try {
+                const response = await axios.get('https://api.mymemory.translated.net/get', {
+                    params: { q: word, langpair: 'da|en' },
+                })
+                const translated = response.data?.responseData?.translatedText
+                if (Number(response.data?.responseStatus) === 200 && translated
+                    && !translated.toUpperCase().includes('MYMEMORY WARNING')) {
+                    return translated.trim().toLocaleLowerCase('en')
+                }
+            } catch (error) {
+                console.error('MyMemory translation failed:', error)
+            }
+
+            try {
+                const response = await axios.get('https://translate.googleapis.com/translate_a/single', {
+                    params: { client: 'gtx', sl: 'da', tl: 'en', dt: 't', q: word },
+                })
+                const translated = response.data?.[0]?.[0]?.[0]
+                if (typeof translated === 'string' && translated.trim()) {
+                    return translated.trim().toLocaleLowerCase('en')
+                }
+            } catch (error) {
+                console.error('Google translation failed:', error)
+            }
+
+            return word
+        },
         // Create an item and reset the form after success.
+                // Create an item and reset the form after success.
         postItem(item) {
             if (!baseURL) {
                 this.postError = 'The SmartKitchen API URL is not configured yet.'
                 return
             }
 
-            const request = {
-                name: item.name.trim(),
-                ingredient: item.ingredient.trim(),
-                quantity: Number(item.quantity),
-            }
-            this.newItem = { ...this.newItem, ...request }
             this.isSubmitting = true
             this.postMessage = ''
             this.postError = ''
-            axios
-                .post(`${baseURL.replace(/\/+$/, '')}/Manuel`, request, {
-                    headers: {
-                        'Authorization': 'Bearer ' + this.userInfo.token
+            let request = null
+            this.translateToEnglish(item.ingredient)
+                .then((ingredient) => {
+                    request = {
+                        name: item.name.trim(),
+                        ingredient,
+                        quantity: Number(item.quantity),
                     }
+                    this.newItem = { ...this.newItem, ...request }
+                    return axios.post(`${baseURL.replace(/\/+$/, '')}/Manuel`, request, {
+                        headers: {
+                            'Authorization': 'Bearer ' + this.userInfo.token
+                        }
+                    })
                 })
                 .then((response) => {
                     if (!response.data) {
                         this.postError = 'The API did not return an item. Check the details and try again.'
                         return
                     }
-                    this.completePostItem(response, 'Item added.')
+                    this.completePostItem(response, `Item added as "${request.ingredient}".`)
                 })
                 .catch((error) => {
                     console.error('postItem failed:', error)
