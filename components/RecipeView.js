@@ -12,9 +12,15 @@ app.component('recipe-view', {
             type: Boolean,
             default: false,
         },
+<<<<<<< detaljer-på-opskrift
         shoppingList: {
             type: Array,
             default: () => [],
+=======
+        errorMessage: {
+            type: String,
+            default: '',
+>>>>>>> main
         },
     },
     emits: ['add-to-shopping-list'],
@@ -118,6 +124,10 @@ app.component('recipe-view', {
                 </div>
                 <span v-if="isDemoData" class="badge rounded-pill text-bg-warning">Demodata</span>
             </header>
+
+            <div v-if="errorMessage" class="api-notice alert alert-warning mb-0" role="alert">
+                {{ errorMessage }}
+            </div>
 
             <div class="recipe-filters p-4 border-bottom">
                 <div class="mb-3">

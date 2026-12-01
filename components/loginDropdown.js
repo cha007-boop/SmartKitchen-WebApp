@@ -57,6 +57,11 @@ app.component('login-dropdown', {
                             <input id="loginPassword" v-model="auth.password" type="password" class="form-control"
                                 :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'" required>
                         </div>
+                        <div v-if="authMode === 'register'" class="mb-3">
+                            <label for="registerEmail" class="form-label">Email (optional)</label>
+                            <input id="registerEmail" v-model.trim="auth.email" type="email" class="form-control"
+                                autocomplete="email">
+                        </div>
                         <p v-if="authMessage" id="dropdownAuthMessage" class="auth-message mb-3"
                             :class="authMessageType" role="alert">
                             {{ authMessage }}
@@ -72,7 +77,7 @@ app.component('login-dropdown', {
         `,
     data() {
         return {
-            auth: { username: '', password: '' },
+            auth: { username: '', password: '', email: '' },
             authMode: 'login',
             authMessage: '',
             authMessageType: 'error',
@@ -113,8 +118,16 @@ app.component('login-dropdown', {
             this.isSubmitting = true
             this.authMessage = ''
 
+            const registration = {
+                username: this.auth.username,
+                password: this.auth.password
+            }
+            if (this.auth.email) {
+                registration.email = this.auth.email
+            }
+
             axios
-                .post(authURL + 'register', this.auth)
+                .post(authURL + 'register', registration)
                 .then(response => {
                     this.authMode = 'login'
                     this.authMessageType = 'success'
@@ -137,6 +150,7 @@ app.component('login-dropdown', {
                     }
                     sessionStorage.setItem(tokenName, JSON.stringify(userInfo))
                     this.auth.password = ''
+                    this.auth.email = ''
                     bootstrap.Dropdown.getOrCreateInstance(document.getElementById('loginDropdown')).hide()
                     this.$emit('login-event', userInfo)
         },
@@ -145,7 +159,10 @@ app.component('login-dropdown', {
             this.authMessage = ''
 
             axios
-                .post(authURL + 'login', this.auth)
+                .post(authURL + 'login', {
+                    username: this.auth.username,
+                    password: this.auth.password
+                })
                 .then(response => {
                     if (!response.data?.token) {
                         throw new Error('The login response did not include an authentication token.')

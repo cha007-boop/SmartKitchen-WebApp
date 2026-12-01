@@ -37,13 +37,21 @@
                     @edit-modal-open="updateError = ''">
                 </grocery-table>
                 <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList" :stock="groceryList"
-                    :is-demo-data="recipeDataIsDemo" :shopping-list="shoppingList"
-                    @add-to-shopping-list="addToShoppingList">
+                    :is-demo-data="recipeDataIsDemo" :error-message="recipeApiError"
+                    :shopping-list="shoppingList" @add-to-shopping-list="addToShoppingList">
                 </recipe-view>
                 <shopping-list-view v-else-if="currentView === 'shopping'" :shopping-list="shoppingList"
                     :stock="groceryList" @remove-recipe="removeFromShoppingList"
                     @clear-list="clearShoppingList">
                 </shopping-list-view>
+                <add-recipe-view v-else-if="currentView === 'add-recipe'"
+                    :is-submitting="recipeIsSubmitting"
+                    :post-message="recipePostMessage"
+                    :post-error="recipePostError"
+                    :api-configured="recipeApiConfigured"
+                    :available-ingredients="availableIngredients"
+                    @submit-recipe="postRecipe">
+                </add-recipe-view>
                 <add-item-view v-else
                     :is-submitting="isSubmitting"
                     :post-message="postMessage"
@@ -63,6 +71,7 @@
     <script src="/components/GroceryTable.js"></script>
     <script src="/components/RecipeView.js"></script>
     <script src="/components/ShoppingListView.js"></script>
+    <script src="./components/AddRecipeView.js"></script>
     <script src="/components/AddItemView.js"></script>
     <script src="/components/loginDropdown.js"></script>
 

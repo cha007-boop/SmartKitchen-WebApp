@@ -1,5 +1,8 @@
-const baseURL = "https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/groceries/"
-
+const apiBaseURL = 'https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/'
+const recipeURL2 = 'http://localhost:5231/api/recipes/manuel'
+const baseURL = `${apiBaseURL}groceries`
+const recipeReadURL = `${apiBaseURL}recipes`
+const recipeCreateURL = `${apiBaseURL}recipes/Manuel`
 // Saved translation API endpoints for later:
 // 1. MyMemory: https://api.mymemory.translated.net/get (params: { q, langpair: 'en|da' })
 // 2. Google Translate (gtx): https://translate.googleapis.com/translate_a/single (params: { client: 'gtx', sl: 'en', tl: 'da', dt: 't', q })
@@ -11,6 +14,7 @@ const app = Vue.createApp({
         return {
             currentView: 'groceries',
             apiConfigured: Boolean(baseURL),
+            recipeApiConfigured: Boolean(recipeCreateURL),
             groceryList: [],
             ingredientList: [],
             shoppingList: [],
@@ -95,6 +99,10 @@ const app = Vue.createApp({
             isSubmitting: false,
             postMessage: '',
             postError: '',
+            recipeIsSubmitting: false,
+            recipePostMessage: '',
+            recipePostError: '',
+            recipeApiError: '',
             errorMessage: '',
 
             userInfo: null
@@ -110,6 +118,7 @@ const app = Vue.createApp({
     mounted() {
         if (this.userInfo?.token) {
             this.getAll()
+            this.getAllRecipes()
         }
     },
     computed: {
@@ -187,6 +196,7 @@ const app = Vue.createApp({
             }
         },
         getAll() {
+            console.log('baseURL:', baseURL);
             if (!baseURL) {
                 this.errorMessage = 'The SmartKitchen API URL is not configured yet.'
                 return
@@ -213,6 +223,50 @@ const app = Vue.createApp({
                     this.errorMessage = this.getRequestErrorMessage(error)
                 })
         },
+        getAllRecipes() {
+            console.log('recipeReadURL:', recipeReadURL);
+            if (!recipeReadURL) {
+                this.recipeApiError = 'URL-adressen til SmartKitchen-opskrifts-API’en er ikke konfigureret.'
+                return
+            }
+
+            axios
+                .get(recipeReadURL)
+                .then((response) => {
+                    if (!Array.isArray(response.data)) {
+                        this.recipeApiError = 'API’et returnerede ikke en liste over opskrifter.'
+                        return
+                    }
+
+                    this.recipeList = response.data.map((recipe) => this.mapRecipe(recipe))
+                    this.recipeDataIsDemo = false
+                    this.recipeApiError = ''
+                })
+                .catch((error) => {
+                    if (error.response?.status === 404) {
+                        this.recipeList = []
+                        this.recipeDataIsDemo = false
+                        this.recipeApiError = ''
+                        return
+                    }
+
+                    this.recipeApiError = this.getRequestErrorMessage(error)
+                })
+        },
+        mapRecipe(recipe) {
+            return {
+                id: recipe.id,
+                name: recipe.name || '',
+                type: recipe.category || 'Andet',
+                description: recipe.instructions || '',
+                ingredients: Array.isArray(recipe.ingredientStrings)
+                    ? recipe.ingredientStrings.filter((ingredient) =>
+                        typeof ingredient === 'string' && ingredient.trim())
+                        .map((ingredient) => ingredient.trim())
+                    : [],
+            }
+        },
+        // Create an item and reset the form after success.
         postItem(item) {
             if (!baseURL) {
                 this.postError = 'The SmartKitchen API URL is not configured yet.'
@@ -249,6 +303,55 @@ const app = Vue.createApp({
                 })
                 .finally(() => {
                     this.isSubmitting = false
+                })
+        },
+        postRecipe(recipe) {
+            if (!recipeCreateURL) {
+                this.recipePostError = 'URL-adressen til SmartKitchen-opskrifts-API’en er ikke konfigureret.'
+                return
+            }
+
+            const name = recipe.name.trim()
+            if (!name) {
+                this.recipePostError = 'Opskriftens navn skal udfyldes.'
+                this.recipePostMessage = ''
+                return
+            }
+            if (!Array.isArray(recipe.ingredients) || recipe.ingredients.length === 0) {
+                this.recipePostError = 'Tilføj mindst én ingrediens til opskriften.'
+                this.recipePostMessage = ''
+                return
+            }
+
+            const request = {
+                name,
+                category: recipe.type.trim() || 'Andet',
+                instructions: recipe.description.trim(),
+                ingredientStrings: recipe.ingredients.map((ingredient) => ingredient.trim()),
+                measures: [],
+            }
+
+            this.recipeIsSubmitting = true
+            this.recipePostError = ''
+            this.recipePostMessage = ''
+            axios
+                .post(recipeCreateURL, request)
+                .then((response) => {
+                    if (!response.data) {
+                        this.recipePostError = 'API’et returnerede ikke den gemte opskrift.'
+                        return
+                    }
+
+                    this.recipeList.push(this.mapRecipe(response.data))
+                    this.recipePostMessage = 'Opskriften blev gemt.'
+                })
+                .catch((error) => {
+                    this.recipePostError = error.response?.status === 404
+                        ? 'Opskrifts-endpointet blev ikke fundet. Kontrollér, at RecipesController er udgivet til API’et.'
+                        : this.getRequestErrorMessage(error)
+                })
+                .finally(() => {
+                    this.recipeIsSubmitting = false
                 })
         },
         completePostItem(response, message) {
@@ -501,4 +604,16 @@ const app = Vue.createApp({
             return error.message || 'The request failed.'
         },
     },
+    computed: {
+        availableIngredients() {
+            return [...new Set(this.groceryList
+                .map((item) => item.ingredient)
+                .filter((ingredient) => typeof ingredient === 'string' && ingredient.trim())
+                .map((ingredient) => ingredient.trim()))]
+                .sort((first, second) => first.localeCompare(second, 'da'))
+        },
+        myComputed() {
+            return ''
+        },
+    }
 })
