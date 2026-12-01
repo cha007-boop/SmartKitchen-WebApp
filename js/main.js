@@ -301,7 +301,11 @@ const app = Vue.createApp({
                 this.recipePostError = "URL-adressen til SmartKitchen-opskrifts-API'en er ikke konfigureret."
                 return
             }
-
+            if (!this.userInfo?.token) {
+                this.recipePostError = 'Log ind, før du gemmer en opskrift.'
+                this.recipePostMessage = ''
+                return
+            }
             const name = recipe.name.trim()
             if (!name) {
                 this.recipePostError = 'Opskriftens navn skal udfyldes.'
@@ -326,7 +330,11 @@ const app = Vue.createApp({
             this.recipePostError = ''
             this.recipePostMessage = ''
             axios
-                .post(recipeCreateURL, request)
+                .post(recipeCreateURL, request, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     if (!response.data) {
                         this.recipePostError = "API'et returnerede ikke den gemte opskrift."
