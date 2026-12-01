@@ -29,7 +29,7 @@ app.component('recipe-view', {
             typeInput: '',
             activeIngredients: [],
             activeTypes: [],
-            sortDirection: 'asc',
+            sortDirection: 'missing',
             selectedRecipe: null,
         }
     },
@@ -39,7 +39,7 @@ app.component('recipe-view', {
             this.stock
                 .filter((item) => Number(item.quantity) > 0)
                 .forEach((item) => {
-                    names.add(String(item.ingredient || '').trim().toLocaleLowerCase('da'))
+                    names.add(this.normalizeIngredient(item.ingredient))
                 })
             return names
         },
@@ -57,10 +57,10 @@ app.component('recipe-view', {
         },
         filteredRecipes() {
             const searchTerm = this.nameSearch.trim().toLocaleLowerCase('da')
-            const selectedIngredients = this.activeIngredients.map((ingredient) => ingredient.toLocaleLowerCase('da'))
+            const selectedIngredients = this.activeIngredients.map((ingredient) => this.normalizeIngredient(ingredient))
             const recipes = this.recipes.filter((recipe) => {
                 const matchesName = recipe.name.toLocaleLowerCase('da').includes(searchTerm)
-                const recipeIngredients = recipe.ingredients.map((ingredient) => ingredient.toLocaleLowerCase('da'))
+                const recipeIngredients = recipe.ingredients.map((ingredient) => this.normalizeIngredient(ingredient))
                 const hasAllIngredients = selectedIngredients.every((ingredient) =>
                     recipeIngredients.includes(ingredient))
                 const matchesType = this.activeTypes.length === 0 || this.activeTypes.includes(recipe.type)
@@ -68,14 +68,60 @@ app.component('recipe-view', {
             })
 
             return recipes.sort((first, second) => {
+                if (this.sortDirection === 'missing') {
+                    const difference = this.missingPercent(first) - this.missingPercent(second)
+                    if (difference !== 0) {
+                        return difference
+                    }
+                    return first.name.localeCompare(second.name, 'da')
+                }
+
                 const order = first.name.localeCompare(second.name, 'da')
                 return this.sortDirection === 'asc' ? order : -order
             })
         },
     },
     methods: {
+        singularize(word) {
+            if (word.length <= 3) {
+                return word
+            }
+            if (word.endsWith('ies')) {
+                return word.slice(0, -3) + 'y'
+            }
+            if (word.endsWith('oes')) {
+                return word.slice(0, -2)
+            }
+            if (/(ss|us|is)$/.test(word)) {
+                return word
+            }
+            if (/(ches|shes|xes|sses)$/.test(word)) {
+                return word.slice(0, -2)
+            }
+            if (word.endsWith('s')) {
+                return word.slice(0, -1)
+            }
+            return word
+        },
+        normalizeIngredient(name) {
+            return String(name || '')
+                .trim()
+                .toLocaleLowerCase('da')
+                .split(/\s+/)
+                .map((word) => this.singularize(word))
+                .join(' ')
+        },
+        missingPercent(recipe) {
+            const total = recipe.ingredients.length
+            if (total === 0) {
+                return 0
+            }
+
+            const missing = recipe.ingredients.filter((ingredient) => !this.isInStock(ingredient)).length
+            return (missing / total) * 100
+        },
         isInStock(ingredient) {
-            return this.stockedIngredients.has(String(ingredient).trim().toLocaleLowerCase('da'))
+            return this.stockedIngredients.has(this.normalizeIngredient(ingredient))
         },
         addIngredientFilter() {
             const ingredient = this.ingredientInput.trim()
@@ -164,10 +210,11 @@ app.component('recipe-view', {
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label" for="recipe-sort">Sortér efter navn</label>
+                        <label class="form-label" for="recipe-sort">Sortér efter</label>
                         <select id="recipe-sort" v-model="sortDirection" class="form-select">
-                            <option value="asc">A-Å</option>
-                            <option value="desc">Å-A</option>
+                            <option value="missing">Færrest manglende ingredienser</option>
+                            <option value="asc">Navn A-Å</option>
+                            <option value="desc">Navn Å-A</option>
                         </select>
                     </div>
                 </div>
