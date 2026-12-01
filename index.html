@@ -17,26 +17,17 @@
 <body>
     <div id="app">
         <div class="container-xl app-shell min-vh-100 d-flex flex-column">
-            <app-header :current-view="currentView" @view-change="currentView = $event">
+            <app-header :current-view="currentView" :shopping-count="shoppingList.length"
+                @view-change="currentView = $event">
                 <login-dropdown :the-user-info="userInfo" @login-event="login"
                     @logout-event="logout"></login-dropdown>
             </app-header>
 
             <main class="flex-grow-1">
                 <section class="page-intro pt-5 pb-4" aria-labelledby="page-title">
-                    <p class="eyebrow small text-uppercase fw-semibold text-success mb-2">
-                        {{ currentView === 'groceries' ? 'Dit køkken' : (currentView === 'recipes' ? 'måltids ideer' : 'New item') }}
-                    </p>
-                    <h1 id="page-title" class="fw-semibold mb-2">
-                        {{ currentView === 'groceries' ? 'Varer' : (currentView === 'recipes' ? 'Opskrifter' : 'Add item') }}
-                    </h1>
-                    <p class="intro-copy text-secondary mb-0">
-                        {{ currentView === 'groceries'
-                        ? 'Her er hvad er i dit køkken'
-                        : (currentView === 'recipes'
-                            ? 'Find opskrifter der bruger dine ingredienser'
-                            : 'Tilføj ingredienser til dit digitale køkken') }}
-                    </p>
+                    <p class="eyebrow small text-uppercase fw-semibold text-success mb-2">{{ pageText.eyebrow }}</p>
+                    <h1 id="page-title" class="fw-semibold mb-2">{{ pageText.title }}</h1>
+                    <p class="intro-copy text-secondary mb-0">{{ pageText.intro }}</p>
                 </section>
 
                 <grocery-table v-if="currentView === 'groceries'" :items="groceryList" :error-message="errorMessage"
@@ -46,8 +37,13 @@
                     @edit-modal-open="updateError = ''">
                 </grocery-table>
                 <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList" :stock="groceryList"
-                    :is-demo-data="recipeDataIsDemo">
+                    :is-demo-data="recipeDataIsDemo" :shopping-list="shoppingList"
+                    @add-to-shopping-list="addToShoppingList">
                 </recipe-view>
+                <shopping-list-view v-else-if="currentView === 'shopping'" :shopping-list="shoppingList"
+                    :stock="groceryList" @remove-recipe="removeFromShoppingList"
+                    @clear-list="clearShoppingList">
+                </shopping-list-view>
                 <add-item-view v-else
                     :is-submitting="isSubmitting"
                     :post-message="postMessage"
@@ -66,6 +62,7 @@
     <script src="/components/EditItemModal.js"></script>
     <script src="/components/GroceryTable.js"></script>
     <script src="/components/RecipeView.js"></script>
+    <script src="/components/ShoppingListView.js"></script>
     <script src="/components/AddItemView.js"></script>
     <script src="/components/loginDropdown.js"></script>
 

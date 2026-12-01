@@ -12,7 +12,12 @@ app.component('recipe-view', {
             type: Boolean,
             default: false,
         },
+        shoppingList: {
+            type: Array,
+            default: () => [],
+        },
     },
+    emits: ['add-to-shopping-list'],
     data() {
         return {
             nameSearch: '',
@@ -33,6 +38,10 @@ app.component('recipe-view', {
                     names.add(String(item.ingredient || '').trim().toLocaleLowerCase('da'))
                 })
             return names
+        },
+        isOnShoppingList() {
+            return Boolean(this.selectedRecipe)
+                && this.shoppingList.some((entry) => entry.id === this.selectedRecipe.id)
         },
         ingredientOptions() {
             const ingredients = this.recipes.flatMap((recipe) => recipe.ingredients)
@@ -251,6 +260,10 @@ app.component('recipe-view', {
                                     </div>
                                 </div>
                                 <div class="modal-footer py-2">
+                                    <button type="button" class="btn btn-success" :disabled="isOnShoppingList"
+                                        @click="$emit('add-to-shopping-list', selectedRecipe)">
+                                        {{ isOnShoppingList ? 'På indkøbslisten' : 'Tilføj til indkøbsliste' }}
+                                    </button>
                                     <button type="button" class="btn btn-outline-secondary" @click="selectedRecipe = null">Luk</button>
                                 </div>
                             </div>

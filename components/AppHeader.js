@@ -4,6 +4,10 @@ app.component('app-header', {
             type: String,
             required: true,
         },
+        shoppingCount: {
+            type: Number,
+            default: 0,
+        },
     },
     emits: ['view-change'],
     template:
@@ -31,6 +35,15 @@ app.component('app-header', {
                         :aria-pressed="currentView === 'recipes'"
                         @click="$emit('view-change', 'recipes')">
                         Opskrifter
+                    </button>
+                    <button
+                        type="button"
+                        class="view-button btn btn-outline-success"
+                        :class="{ active: currentView === 'shopping' }"
+                        :aria-pressed="currentView === 'shopping'"
+                        @click="$emit('view-change', 'shopping')">
+                        Indkøbsliste
+                        <span v-if="shoppingCount" class="badge text-bg-success ms-1">{{ shoppingCount }}</span>
                     </button>
                     <button
                         type="button"

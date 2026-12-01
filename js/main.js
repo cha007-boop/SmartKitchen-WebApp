@@ -13,6 +13,7 @@ const app = Vue.createApp({
             apiConfigured: Boolean(baseURL),
             groceryList: [],
             ingredientList: [],
+            shoppingList: [],
             recipeList: [
                 {
                     //This is how the properties match onto the backend model
@@ -24,7 +25,7 @@ const app = Vue.createApp({
                     id: 1,
                     name: 'Baked Tomato Pasta',
                     type: 'Dinner',
-                    ingredients: ['pasta', 'tomato', 'garlic', 'spinach'],
+                    ingredients: ['pasta', 'tomatoes', 'garlic', 'spinach'],
                     description: 'Preheat the oven to 200 degrees. Place tomatoes and whole garlic cloves in an ovenproof dish, drizzle with olive oil, and bake for about 25 minutes until the tomatoes are soft and start to split. Boil the pasta al dente in the meantime. Lightly mash the tomatoes and garlic with a fork to form a sauce. Toss the cooked pasta and a handful of spinach into the sauce until the spinach wilts. Season to taste with salt and pepper.',
                     imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
@@ -32,7 +33,7 @@ const app = Vue.createApp({
                     id: 2,
                     name: 'Chickpea Wrap',
                     type: 'Lunch',
-                    ingredients: ['tortilla', 'chickpeas', 'cucumber', 'tomato'],
+                    ingredients: ['tortillas', 'chickpeas', 'cucumbers', 'tomatoes'],
                     description: 'Rinse the chickpeas and coarsely mash them with a fork so some stay whole. Season with salt, pepper, and a little cumin if desired. Dice the cucumber and tomato. Warm the tortilla briefly in a dry pan until soft. Spread the mashed chickpeas on the tortilla, top with cucumber and tomato, and roll it up tightly. Cut the wrap in half and serve immediately.',
                     imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
@@ -40,7 +41,7 @@ const app = Vue.createApp({
                     id: 3,
                     name: 'Oatmeal with Apple',
                     type: 'Breakfast',
-                    ingredients: ['oats', 'milk', 'apple', 'cinnamon'],
+                    ingredients: ['oats', 'milk', 'apples', 'cinnamon'],
                     description: 'Put oats and milk in a saucepan and bring to a boil while stirring. Let the porridge simmer for 5 minutes until thick and creamy. Grate or chop the apple into small pieces and stir it into the porridge during the last couple of minutes. Spoon into a bowl, sprinkle with cinnamon, and serve warm.',
                     imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
@@ -48,7 +49,7 @@ const app = Vue.createApp({
                     id: 4,
                     name: 'Tomato Soup',
                     type: 'Lunch',
-                    ingredients: ['tomato', 'onion', 'vegetable broth'],
+                    ingredients: ['tomatoes', 'onions', 'vegetable broth'],
                     description: 'Finely chop the onion and sauté it in oil in a pot until soft and translucent. Add crushed tomatoes and vegetable broth prepared with water according to package instructions. Let the soup simmer for 20 minutes. Blend until smooth with an immersion blender. Season to taste with salt and pepper and serve with a piece of bread.',
                     imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
@@ -56,7 +57,7 @@ const app = Vue.createApp({
                     id: 5,
                     name: 'Oven-Roasted Root Vegetables',
                     type: 'Dinner',
-                    ingredients: ['potato', 'carrot', 'red onion'],
+                    ingredients: ['potatoes', 'carrots', 'red onions'],
                     description: 'Preheat the oven to 200 degrees. Cut potatoes and carrots into rough chunks and cut the red onion into wedges. Toss everything with olive oil, salt, and pepper, and spread in a single layer on a baking sheet. Bake for 35 to 40 minutes, turning halfway through so they become golden and tender all over.',
                     imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
@@ -64,7 +65,7 @@ const app = Vue.createApp({
                     id: 6,
                     name: 'Banana Pancakes',
                     type: 'Breakfast',
-                    ingredients: ['banana', 'egg', 'oats'],
+                    ingredients: ['bananas', 'eggs', 'oats'],
                     description: 'Mash a ripe banana in a bowl and whisk in two eggs. Stir in oats and let the batter rest for 5 minutes so the oats absorb some liquid. Heat a pan over medium heat with a little butter or oil. Spoon small portions of batter onto the pan and cook for about 2 minutes per side until golden. Serve with fruit or honey.',
                     imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
@@ -104,6 +105,7 @@ const app = Vue.createApp({
         if (userInfoStr != null) {
             this.userInfo = JSON.parse(userInfoStr);
         }
+        this.loadShoppingList()
     },
     mounted() {
         if (this.userInfo?.token) {
@@ -111,19 +113,69 @@ const app = Vue.createApp({
         }
     },
     computed: {
-        myComputed() {
-            return ''
+        pageText() {
+            const texts = {
+                groceries: { eyebrow: 'Dit køkken', title: 'Varer', intro: 'Her er hvad er i dit køkken' },
+                recipes: { eyebrow: 'måltids ideer', title: 'Opskrifter', intro: 'Find opskrifter der bruger dine ingredienser' },
+                shopping: { eyebrow: 'Husk at købe', title: 'Indkøbsliste', intro: 'Det du mangler til dine valgte opskrifter' },
+                add: { eyebrow: 'New item', title: 'Add item', intro: 'Tilføj ingredienser til dit digitale køkken' },
+            }
+            return texts[this.currentView] ?? texts.add
         },
     },
     methods: {
         login(userInfo) {
             this.userInfo = userInfo
+            this.loadShoppingList()
             this.getAll()
         },
         logout() {
             this.userInfo = null
             this.groceryList = []
+            this.shoppingList = []
             this.errorMessage = ''
+        },
+        shoppingListKey() {
+            return this.userInfo ? 'shoppingList:' + this.userInfo.username : null
+        },
+        loadShoppingList() {
+            const key = this.shoppingListKey()
+            try {
+                this.shoppingList = key ? JSON.parse(localStorage.getItem(key)) || [] : []
+            } catch (error) {
+                this.shoppingList = []
+            }
+        },
+        saveShoppingList() {
+            const key = this.shoppingListKey()
+            if (!key) {
+                return
+            }
+            try {
+                localStorage.setItem(key, JSON.stringify(this.shoppingList))
+            } catch (error) {
+                console.error('Could not save shopping list:', error)
+            }
+        },
+        addToShoppingList(recipe) {
+            if (this.shoppingList.some((entry) => entry.id === recipe.id)) {
+                return
+            }
+            this.shoppingList.push({
+                id: recipe.id,
+                name: recipe.name,
+                type: recipe.type,
+                ingredients: [...recipe.ingredients],
+            })
+            this.saveShoppingList()
+        },
+        removeFromShoppingList(recipeId) {
+            this.shoppingList = this.shoppingList.filter((entry) => entry.id !== recipeId)
+            this.saveShoppingList()
+        },
+        clearShoppingList() {
+            this.shoppingList = []
+            this.saveShoppingList()
         },
         toApiItem(item) {
             return {
