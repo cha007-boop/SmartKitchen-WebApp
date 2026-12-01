@@ -122,14 +122,14 @@ app.component('grocery-table', {
                 :is-removing="isRemoving"
                 :remove-error="removeError"
                 :remove-completed="removeCompleted"
-                @confirm-remove="$emit('remove-item', $event)">
+                @confirm-remove="$emit('remove-item',$event)">
             </remove-item-modal>
             <edit-item-modal
                 ref="editItemModal"
                 :is-updating="isUpdating"
                 :update-error="updateError"
                 :edit-completed="editCompleted"
-                @confirm-edit="$emit('edit-item', $event)">
+                @confirm-edit="$emit('edit-item',$event)">
             </edit-item-modal>
         </section>`,
 })

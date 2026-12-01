@@ -3,7 +3,11 @@ const recipeURL2 = 'http://localhost:5231/api/recipes/manuel'
 const baseURL = `${apiBaseURL}groceries`
 const recipeReadURL = `${apiBaseURL}recipes`
 const recipeCreateURL = `${apiBaseURL}recipes/Manuel`
+// Saved translation API endpoints for later:
+// 1. MyMemory: https://api.mymemory.translated.net/get (params: { q, langpair: 'en|da' })
+// 2. Google Translate (gtx): https://translate.googleapis.com/translate_a/single (params: { client: 'gtx', sl: 'en', tl: 'da', dt: 't', q })
 
+const tokenName = 'userInfo'
 
 const app = Vue.createApp({
     data() {
@@ -15,40 +19,58 @@ const app = Vue.createApp({
             ingredientList: [],
             recipeList: [
                 {
+                    //This is how the properties match onto the backend model
+                    //id = Id
+                    //name = Name
+                    //ingredients = IngredientStrings
+                    //description = Instructions
+                    //imageLink = thumbnailUrl
                     id: 1,
-                    name: 'Bagt tomatpasta',
-                    type: 'Aftensmad',
-                    ingredients: ['pasta', 'tomat', 'hvidløg', 'spinat'],
+                    name: 'Baked Tomato Pasta',
+                    type: 'Dinner',
+                    ingredients: ['pasta', 'tomato', 'garlic', 'spinach'],
+                    description: 'Preheat the oven to 200 degrees. Place tomatoes and whole garlic cloves in an ovenproof dish, drizzle with olive oil, and bake for about 25 minutes until the tomatoes are soft and start to split. Boil the pasta al dente in the meantime. Lightly mash the tomatoes and garlic with a fork to form a sauce. Toss the cooked pasta and a handful of spinach into the sauce until the spinach wilts. Season to taste with salt and pepper.',
+                    imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
                 {
                     id: 2,
-                    name: 'Kikærtewrap',
-                    type: 'Frokost',
-                    ingredients: ['tortilla', 'kikærter', 'agurk', 'tomat'],
+                    name: 'Chickpea Wrap',
+                    type: 'Lunch',
+                    ingredients: ['tortilla', 'chickpeas', 'cucumber', 'tomato'],
+                    description: 'Rinse the chickpeas and coarsely mash them with a fork so some stay whole. Season with salt, pepper, and a little cumin if desired. Dice the cucumber and tomato. Warm the tortilla briefly in a dry pan until soft. Spread the mashed chickpeas on the tortilla, top with cucumber and tomato, and roll it up tightly. Cut the wrap in half and serve immediately.',
+                    imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
                 {
                     id: 3,
-                    name: 'Havregrød med æble',
-                    type: 'Morgenmad',
-                    ingredients: ['havregryn', 'mælk', 'æble', 'kanel'],
+                    name: 'Oatmeal with Apple',
+                    type: 'Breakfast',
+                    ingredients: ['oats', 'milk', 'apple', 'cinnamon'],
+                    description: 'Put oats and milk in a saucepan and bring to a boil while stirring. Let the porridge simmer for 5 minutes until thick and creamy. Grate or chop the apple into small pieces and stir it into the porridge during the last couple of minutes. Spoon into a bowl, sprinkle with cinnamon, and serve warm.',
+                    imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
                 {
                     id: 4,
-                    name: 'Tomatsuppe',
-                    type: 'Frokost',
-                    ingredients: ['tomat', 'løg', 'grøntsagsbouillon'],
+                    name: 'Tomato Soup',
+                    type: 'Lunch',
+                    ingredients: ['tomato', 'onion', 'vegetable broth'],
+                    description: 'Finely chop the onion and sauté it in oil in a pot until soft and translucent. Add crushed tomatoes and vegetable broth prepared with water according to package instructions. Let the soup simmer for 20 minutes. Blend until smooth with an immersion blender. Season to taste with salt and pepper and serve with a piece of bread.',
+                    imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
                 {
                     id: 5,
-                    name: 'Ovnbagte rodfrugter',
-                    type: 'Aftensmad',
-                    ingredients: ['kartoffel', 'gulerod', 'rødløg'],
+                    name: 'Oven-Roasted Root Vegetables',
+                    type: 'Dinner',
+                    ingredients: ['potato', 'carrot', 'red onion'],
+                    description: 'Preheat the oven to 200 degrees. Cut potatoes and carrots into rough chunks and cut the red onion into wedges. Toss everything with olive oil, salt, and pepper, and spread in a single layer on a baking sheet. Bake for 35 to 40 minutes, turning halfway through so they become golden and tender all over.',
+                    imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
                 {
                     id: 6,
-                    name: 'Bananpandekager',
-                    type: 'Morgenmad',
-                    ingredients: ['banan', 'æg', 'havregryn'],
+                    name: 'Banana Pancakes',
+                    type: 'Breakfast',
+                    ingredients: ['banana', 'egg', 'oats'],
+                    description: 'Mash a ripe banana in a bowl and whisk in two eggs. Stir in oats and let the batter rest for 5 minutes so the oats absorb some liquid. Heat a pan over medium heat with a little butter or oil. Spoon small portions of batter onto the pan and cook for about 2 minutes per side until golden. Serve with fruit or honey.',
+                    imageLink: 'https://cdn-free.tv2i.dk/l/e/g/legacy/2/3/9/239106ee-3c28-4f79-878a-441cac6d84ae?ixlib=js-3.8.0&w=624&h=351&q=45&auto=format&fit=crop&rect64=MCwwLDI3MTYsMTUyNQ&s=5707cdebb918268738e5eb9d1554597c',
                 },
             ],
             recipeDataIsDemo: true,
@@ -61,10 +83,10 @@ const app = Vue.createApp({
             },
             sortBy: null,
             sortAscending: true,
-            editingId: null, // Keeps track of what item is being edited
-            editItem: null, // Temporary item to store updated values
-            isUpdating: false, // Keeps track of whether something is being updated or not
-            deletingId: null, // Keeps track of what item to delete
+            editingId: null,
+            editItem: null,
+            isUpdating: false,
+            deletingId: null,
             deleteTarget: null,
             updateMessage: '',
             updateError: '',
@@ -82,30 +104,69 @@ const app = Vue.createApp({
             recipeApiError: '',
             errorMessage: '',
 
+            userInfo: null
+        }
+    },
+    created() {
+        const userInfoStr = sessionStorage.getItem(tokenName);
+        if (userInfoStr != null) {
+            this.userInfo = JSON.parse(userInfoStr);
         }
     },
     mounted() {
-        this.getAll()
-        this.getAllRecipes()
-        
+        if (this.userInfo?.token) {
+            this.getAll()
+            this.getAllRecipes()
+        }
+    },
+    computed: {
+        myComputed() {
+            return ''
+        },
     },
     methods: {
-        // Fetch items using the current filters and sort order.
+        login(userInfo) {
+            this.userInfo = userInfo
+            this.getAll()
+        },
+        logout() {
+            this.userInfo = null
+            this.groceryList = []
+            this.errorMessage = ''
+        },
+        toApiItem(item) {
+            return {
+                id: item.id,
+                name: item.name,
+                barcode: item.barcode ?? '',
+                ingredient: item.ingredient,
+                quantity: Number(item.quantity),
+            }
+        },
         getAll() {
             console.log('baseURL:', baseURL);
             if (!baseURL) {
-                this.errorMessage = 'URL-adressen til SmartKitchen-API’en er endnu ikke konfigureret.'
+                this.errorMessage = 'The SmartKitchen API URL is not configured yet.'
+                return
+            }
+
+            if (!this.userInfo?.token) {
+                this.groceryList = []
                 return
             }
 
             axios
-                .get(baseURL)
+                .get(baseURL, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     this.groceryList = response.data.filter((item) => Number(item.quantity) > 0)
                     this.errorMessage = ''
                 })
                 .catch((error) => {
-                    console.log(error)
+                    console.error('getAll failed:', error)
                     this.groceryList = []
                     this.errorMessage = this.getRequestErrorMessage(error)
                 })
@@ -156,7 +217,7 @@ const app = Vue.createApp({
         // Create an item and reset the form after success.
         postItem(item) {
             if (!baseURL) {
-                this.postError = 'URL-adressen til SmartKitchen-API’en er endnu ikke konfigureret.'
+                this.postError = 'The SmartKitchen API URL is not configured yet.'
                 return
             }
 
@@ -170,17 +231,22 @@ const app = Vue.createApp({
             this.postMessage = ''
             this.postError = ''
             axios
-                .post(`${baseURL.replace(/\/+$/, '')}/Manuel`, request)
+                .post(`${baseURL.replace(/\/+$/, '')}/Manuel`, request, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     if (!response.data) {
-                        this.postError = 'API’et returnerede ikke en vare. Kontrollér oplysningerne, og prøv igen.'
+                        this.postError = 'The API did not return an item. Check the details and try again.'
                         return
                     }
-                    this.completePostItem(response, 'Varen blev tilføjet.')
+                    this.completePostItem(response, 'Item added.')
                 })
                 .catch((error) => {
+                    console.error('postItem failed:', error)
                     this.postError = error.response?.status === 404
-                        ? 'Varen blev ikke fundet. Kontrollér navn og ingrediens. Den blev ikke tilføjet.'
+                        ? 'Item not found. Check the name and ingredient. It was not added.'
                         : this.getRequestErrorMessage(error)
                 })
                 .finally(() => {
@@ -261,20 +327,16 @@ const app = Vue.createApp({
                 quantity: 0,
             }
         },
-        // Copy a Item's values into the inline editor.
         startEdit(item) {
             this.editingId = item.id
             this.editItem = {
                 name: item.name,
                 ingredient: item.ingredient,
                 quantity: item.quantity,
-                // Fill with rest of properties
-
             }
             this.updateMessage = ''
             this.updateError = ''
         },
-        // Discard the inline edits without saving.
         cancelEdit() {
             this.editingId = null
             this.editItem = null
@@ -292,9 +354,12 @@ const app = Vue.createApp({
             const updatedItem = { id, ...this.editItem }
 
             axios
-                .put(baseURL + id, updatedItem)
+                .put(baseURL + id, updatedItem, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
-                    // Update the local list with the new values, using the response data if available.
                     const index = this.groceryList.findIndex((item) => item.id === id)
                     if (index !== -1) {
                         this.groceryList.splice(index, 1, {
@@ -303,14 +368,14 @@ const app = Vue.createApp({
                                 ? response.data
                                 : updatedItem),
                         })
-                        // Using ... this way preserves properties that aren't included in replacement data
                     }
                     this.editingId = null
                     this.editItem = null
-                    this.updateMessage = 'Varen blev opdateret.'
+                    this.updateMessage = 'Item updated.'
                     this.getAll()
                 })
                 .catch((error) => {
+                    console.error('putItem failed:', error)
                     this.updateError = this.getRequestErrorMessage(error)
                 })
                 .finally(() => {
@@ -319,30 +384,36 @@ const app = Vue.createApp({
         },
         updateGroceryItem({ item, name, ingredient, quantity }) {
             const updatedQuantity = Number(quantity)
-            if (!name || !name.trim() || !ingredient || !ingredient.trim()) {
-                this.updateError = 'Navn og ingrediens skal udfyldes.'
+            if (!name || !name.trim()
+                || (ingredient !== null && ingredient !== ''
+                    && (typeof ingredient !== 'string' || !ingredient.trim()))) {
+                this.updateError = 'Navn skal udfyldes, og ingrediens skal være tekst eller null.'
                 return
             }
             if (!Number.isInteger(updatedQuantity) || updatedQuantity < 0) {
-                this.updateError = 'Mængden skal være et helt tal på 0 eller større.'
+                this.updateError = 'Quantity must be a whole number of 0 or greater.'
                 return
             }
             if (!baseURL) {
-                this.updateError = 'URL-adressen til SmartKitchen-API’en er endnu ikke konfigureret.'
+                this.updateError = 'The SmartKitchen API URL is not configured yet.'
                 return
             }
 
             const updatedItem = {
-                ...item,
+                ...this.toApiItem(item),
                 name: name.trim(),
-                ingredient: ingredient.trim(),
+                ingredient: ingredient === null || ingredient === '' ? null : ingredient.trim(),
                 quantity: updatedQuantity,
             }
 
             this.isUpdating = true
             this.updateError = ''
             axios
-                .put(baseURL + item.id, updatedItem)
+                .put(baseURL + item.id, updatedItem, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     if (updatedQuantity === 0) {
                         this.groceryList = this.groceryList.filter((grocery) => grocery.id !== item.id)
@@ -360,6 +431,7 @@ const app = Vue.createApp({
                     this.editCompleted += 1
                 })
                 .catch((error) => {
+                    console.error('updateGroceryItem failed:', error)
                     this.updateError = this.getRequestErrorMessage(error)
                 })
                 .finally(() => {
@@ -374,12 +446,12 @@ const app = Vue.createApp({
             const removeAmount = Number(amount)
             const currentQuantity = Number(item.quantity)
             if (!Number.isInteger(removeAmount) || removeAmount < 1 || removeAmount > currentQuantity) {
-                this.removeError = `Angiv et antal mellem 1 og ${currentQuantity}.`
+                this.removeError = `Enter a number between 1 and ${currentQuantity}.`
                 return
             }
 
             if (!baseURL) {
-                this.removeError = 'URL-adressen til SmartKitchen-API’en er endnu ikke konfigureret.'
+                this.removeError = 'The SmartKitchen API URL is not configured yet.'
                 return
             }
 
@@ -389,12 +461,17 @@ const app = Vue.createApp({
 
             if (remainingQuantity === 0) {
                 axios
-                    .put(baseURL + item.id, { ...item, quantity: 0 })
-                    .then((response) => {
+                    .put(baseURL + item.id, { ...this.toApiItem(item), quantity: 0 }, {
+                        headers: {
+                            'Authorization': 'Bearer ' + this.userInfo.token
+                        }
+                    })
+                    .then(() => {
                         this.groceryList = this.groceryList.filter((grocery) => grocery.id !== item.id)
                         this.removeCompleted += 1
                     })
                     .catch((error) => {
+                        console.error('removeItem (0) failed:', error)
                         this.removeError = this.getRequestErrorMessage(error)
                     })
                     .finally(() => {
@@ -403,9 +480,13 @@ const app = Vue.createApp({
                 return
             }
 
-            const updatedItem = { ...item, quantity: remainingQuantity }
+            const updatedItem = { ...this.toApiItem(item), quantity: remainingQuantity }
             axios
-                .put(baseURL + item.id, updatedItem)
+                .put(baseURL + item.id, updatedItem, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     const index = this.groceryList.findIndex((grocery) => grocery.id === item.id)
                     if (index !== -1) {
@@ -419,14 +500,13 @@ const app = Vue.createApp({
                     this.removeCompleted += 1
                 })
                 .catch((error) => {
+                    console.error('removeItem failed:', error)
                     this.removeError = this.getRequestErrorMessage(error)
                 })
                 .finally(() => {
                     this.isRemoving = false
                 })
         },
-
-        // Delete the confirmed item with a DELETE request
         deleteItem() {
             const item = this.deleteTarget
             if (!item) {
@@ -437,20 +517,27 @@ const app = Vue.createApp({
             this.deleteError = ''
 
             axios
-                .delete(baseURL + item.id)
+                .delete(baseURL + item.id, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then(() => {
                     this.groceryList = this.groceryList.filter((grocery) => grocery.id !== item.id)
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteModal')).hide()
+                    const modalEl = document.getElementById('deleteModal')
+                    if (modalEl && typeof bootstrap !== 'undefined') {
+                        bootstrap.Modal.getOrCreateInstance(modalEl).hide()
+                    }
                     this.deleteTarget = null
                 })
                 .catch((error) => {
+                    console.error('deleteItem failed:', error)
                     this.deleteError = this.getRequestErrorMessage(error)
                 })
                 .finally(() => {
                     this.deletingId = null
                 })
         },
-        // Extract a readable message from an Axios error.
         getRequestErrorMessage(error) {
             const responseData = error.response?.data
             if (typeof responseData === 'string') {
@@ -462,7 +549,7 @@ const app = Vue.createApp({
             if (responseData && typeof responseData === 'object') {
                 return JSON.stringify(responseData)
             }
-            return error.message || 'Forespørgslen mislykkedes.'
+            return error.message || 'The request failed.'
         },
     },
     computed: {

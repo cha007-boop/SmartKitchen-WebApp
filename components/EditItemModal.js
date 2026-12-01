@@ -30,24 +30,35 @@ app.component('edit-item-modal', {
             }
             return Boolean(this.item)
                 && Boolean(this.name.trim())
-                && Boolean(this.ingredient.trim())
+                && (this.ingredient === null
+                    || this.ingredient === ''
+                    || (typeof this.ingredient === 'string' && Boolean(this.ingredient.trim())))
                 && Number.isInteger(quantity)
                 && quantity >= 0
         },
     },
     watch: {
-        editCompleted() {
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('editItemModal')).hide()
+        editCompleted(newVal, oldVal) {
+            if (newVal === oldVal || newVal === 0) {
+                return
+            }
+            const el = document.getElementById('editItemModal')
+            if (el && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(el).hide()
+            }
             this.item = null
         },
     },
     methods: {
         open(item) {
             this.item = { ...item }
-            this.name = item.name
-            this.ingredient = item.ingredient
-            this.quantity = item.quantity
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('editItemModal')).show()
+            this.name = item.name ?? ''
+            this.ingredient = item.ingredient ?? ''
+            this.quantity = item.quantity ?? 0
+            const el = document.getElementById('editItemModal')
+            if (el && typeof bootstrap !== 'undefined') {
+                bootstrap.Modal.getOrCreateInstance(el).show()
+            }
         },
         confirmEdit() {
             if (!this.isValid || this.isUpdating) {
@@ -79,7 +90,7 @@ app.component('edit-item-modal', {
                         <div class="mb-3">
                             <label class="form-label" for="editItemIngredient">Ingrediens</label>
                             <input id="editItemIngredient" v-model.trim="ingredient" type="text"
-                                class="form-control" required>
+                                class="form-control">
                         </div>
                         <div>
                             <label class="form-label" for="editItemQuantity">Mængde</label>

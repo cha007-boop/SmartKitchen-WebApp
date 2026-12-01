@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="da">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8" />
-    <title>Pantry | Indkøbsliste</title>
+    <title>Pantry | Grocery List</title>
     <!-- Import Styles -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="/css/styles.css" />
     <!-- Import Vue.js -->
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <!-- Import axios -->
@@ -18,6 +18,8 @@
     <div id="app">
         <div class="container-xl app-shell min-vh-100 d-flex flex-column">
             <app-header :current-view="currentView" @view-change="currentView = $event">
+                <login-dropdown :the-user-info="userInfo" @login-event="login"
+                    @logout-event="logout"></login-dropdown>
             </app-header>
 
             <main class="flex-grow-1">
@@ -27,15 +29,21 @@
                     </p>
                     <h1 id="page-title" class="fw-semibold mb-2">
                         {{ currentView === 'groceries' ? 'Varer' : (currentView === 'recipes' ? 'Opskrifter' : (currentView === 'add-recipe' ? 'Tilføj opskrift' : 'Tilføj vare')) }}
+                        {{ currentView === 'groceries' ? 'Dit køkken' : (currentView === 'recipes' ? 'måltids ideer' : 'New item') }}
+                    </p>
+                    <h1 id="page-title" class="fw-semibold mb-2">
+                        {{ currentView === 'groceries' ? 'Varer' : (currentView === 'recipes' ? 'Opskrifter' : 'Add item') }}
                     </h1>
                     <p class="intro-copy text-secondary mb-0">
                         {{ currentView === 'groceries'
-                        ? 'Hold styr på, hvad du har i dit køkken.'
+                        ? 'Her er hvad er i dit køkken'
                         : (currentView === 'recipes'
                             ? 'Find opskrifter, der får mest muligt ud af dine ingredienser.'
                             : (currentView === 'add-recipe'
                                 ? 'Saml dine idéer til nye opskrifter.'
                                 : 'Registrer en ny vare i dit køkken.')) }}
+                            ? 'Find opskrifter der bruger dine ingredienser'
+                            : 'Tilføj ingredienser til dit digitale køkken') }}
                     </p>
                 </section>
 
@@ -44,8 +52,8 @@
                     :remove-completed="removeCompleted" :is-updating="isUpdating" :update-error="updateError"
                     :edit-completed="editCompleted" @remove-item="removeItem" @edit-item="updateGroceryItem"
                     @edit-modal-open="updateError = ''">
-                </grocery-table>
-                <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList"
+                </grocery-table>    
+                <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList" :stock="groceryList"
                     :is-demo-data="recipeDataIsDemo" :error-message="recipeApiError">
                 </recipe-view>
                 <add-recipe-view v-else-if="currentView === 'add-recipe'"
@@ -64,21 +72,19 @@
                     @submit-item="postItem">
                 </add-item-view>
             </main>
-            <footer class="page-footer mt-auto text-center small text-secondary py-4">
-                Lidt mere organiseret, én vare ad gangen.
-            </footer>
         </div>
     </div>
     <!-- Import App -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="./js/main.js"></script>
-    <script src="./components/AppHeader.js"></script>
-    <script src="./components/RemoveItemModal.js"></script>
-    <script src="./components/EditItemModal.js"></script>
-    <script src="./components/GroceryTable.js"></script>
-    <script src="./components/RecipeView.js"></script>
+    <script src="https://unpkg.com/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="/js/main.js"></script>
+    <script src="/components/AppHeader.js"></script>
+    <script src="/components/RemoveItemModal.js"></script>
+    <script src="/components/EditItemModal.js"></script>
+    <script src="/components/GroceryTable.js"></script>
+    <script src="/components/RecipeView.js"></script>
     <script src="./components/AddRecipeView.js"></script>
-    <script src="./components/AddItemView.js"></script>
+    <script src="/components/AddItemView.js"></script>
+    <script src="/components/loginDropdown.js"></script>
 
     <!-- Mount App -->
     <script>
