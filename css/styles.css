@@ -124,7 +124,8 @@ body {
 
 .grocery-card,
 .recipe-browser,
-.add-item-card {
+.add-item-card,
+.add-recipe-card {
     overflow: hidden;
     border: 1px solid #e8ebe4 !important;
     border-radius: 14px;
@@ -132,24 +133,28 @@ body {
     box-shadow: 0 8px 26px rgba(42, 59, 45, 0.05) !important;
 }
 
-.add-item-card .card-heading {
+.add-item-card .card-heading,
+.add-recipe-card .card-heading {
     border-bottom: 1px solid #edf0ea;
 }
 
-.add-item-form .form-label {
+.add-item-form .form-label,
+.add-recipe-form .form-label {
     color: #536157;
     font-size: 12px;
     font-weight: 650;
 }
 
-.add-item-form .form-control {
+.add-item-form .form-control,
+.add-recipe-form .form-control {
     min-height: 44px;
     border-color: #dde4da;
     border-radius: 8px;
     font-size: 13px;
 }
 
-.add-item-form .form-control:focus {
+.add-item-form .form-control:focus,
+.add-recipe-form .form-control:focus {
     border-color: #89a67a;
     box-shadow: 0 0 0 3px rgba(137, 166, 122, 0.16);
 }

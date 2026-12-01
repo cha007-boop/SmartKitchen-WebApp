@@ -25,6 +25,10 @@
             <main class="flex-grow-1">
                 <section class="page-intro pt-5 pb-4" aria-labelledby="page-title">
                     <p class="eyebrow small text-uppercase fw-semibold text-success mb-2">
+                        {{ currentView === 'groceries' ? 'Dit køkken' : (currentView === 'recipes' || currentView === 'add-recipe' ? 'Madspiration' : 'Ny vare') }}
+                    </p>
+                    <h1 id="page-title" class="fw-semibold mb-2">
+                        {{ currentView === 'groceries' ? 'Varer' : (currentView === 'recipes' ? 'Opskrifter' : (currentView === 'add-recipe' ? 'Tilføj opskrift' : 'Tilføj vare')) }}
                         {{ currentView === 'groceries' ? 'Dit køkken' : (currentView === 'recipes' ? 'måltids ideer' : 'New item') }}
                     </p>
                     <h1 id="page-title" class="fw-semibold mb-2">
@@ -34,6 +38,10 @@
                         {{ currentView === 'groceries'
                         ? 'Her er hvad er i dit køkken'
                         : (currentView === 'recipes'
+                            ? 'Find opskrifter, der får mest muligt ud af dine ingredienser.'
+                            : (currentView === 'add-recipe'
+                                ? 'Saml dine idéer til nye opskrifter.'
+                                : 'Registrer en ny vare i dit køkken.')) }}
                             ? 'Find opskrifter der bruger dine ingredienser'
                             : 'Tilføj ingredienser til dit digitale køkken') }}
                     </p>
@@ -44,10 +52,18 @@
                     :remove-completed="removeCompleted" :is-updating="isUpdating" :update-error="updateError"
                     :edit-completed="editCompleted" @remove-item="removeItem" @edit-item="updateGroceryItem"
                     @edit-modal-open="updateError = ''">
-                </grocery-table>
+                </grocery-table>    
                 <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList" :stock="groceryList"
-                    :is-demo-data="recipeDataIsDemo">
+                    :is-demo-data="recipeDataIsDemo" :error-message="recipeApiError">
                 </recipe-view>
+                <add-recipe-view v-else-if="currentView === 'add-recipe'"
+                    :is-submitting="recipeIsSubmitting"
+                    :post-message="recipePostMessage"
+                    :post-error="recipePostError"
+                    :api-configured="recipeApiConfigured"
+                    :available-ingredients="availableIngredients"
+                    @submit-recipe="postRecipe">
+                </add-recipe-view>
                 <add-item-view v-else
                     :is-submitting="isSubmitting"
                     :post-message="postMessage"
@@ -66,6 +82,7 @@
     <script src="/components/EditItemModal.js"></script>
     <script src="/components/GroceryTable.js"></script>
     <script src="/components/RecipeView.js"></script>
+    <script src="./components/AddRecipeView.js"></script>
     <script src="/components/AddItemView.js"></script>
     <script src="/components/loginDropdown.js"></script>
 
