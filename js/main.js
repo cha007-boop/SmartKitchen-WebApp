@@ -1,7 +1,9 @@
 const apiBaseURL = 'https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/'
-const baseURL = `${apiBaseURL}groceries/`
-const recipeReadURL = `${baseURL}recipes`
+const recipeURL2 = 'http://localhost:5231/api/recipes/manuel'
+const baseURL = `${apiBaseURL}groceries`
+const recipeReadURL = `${apiBaseURL}recipes`
 const recipeCreateURL = `${apiBaseURL}recipes/Manuel`
+
 
 const app = Vue.createApp({
     data() {
@@ -85,10 +87,12 @@ const app = Vue.createApp({
     mounted() {
         this.getAll()
         this.getAllRecipes()
+        
     },
     methods: {
         // Fetch items using the current filters and sort order.
         getAll() {
+            console.log('baseURL:', baseURL);
             if (!baseURL) {
                 this.errorMessage = 'URL-adressen til SmartKitchen-API’en er endnu ikke konfigureret.'
                 return
@@ -107,6 +111,7 @@ const app = Vue.createApp({
                 })
         },
         getAllRecipes() {
+            console.log('recipeReadURL:', recipeReadURL);
             if (!recipeReadURL) {
                 this.recipeApiError = 'URL-adressen til SmartKitchen-opskrifts-API’en er ikke konfigureret.'
                 return
