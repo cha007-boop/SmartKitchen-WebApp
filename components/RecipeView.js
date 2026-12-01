@@ -12,15 +12,13 @@ app.component('recipe-view', {
             type: Boolean,
             default: false,
         },
-<<<<<<< detaljer-på-opskrift
         shoppingList: {
             type: Array,
             default: () => [],
-=======
+        },
         errorMessage: {
             type: String,
             default: '',
->>>>>>> main
         },
     },
     emits: ['add-to-shopping-list'],
