@@ -1,5 +1,4 @@
-const authURL = 'https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/auth/'
-
+const authURL = `${apiBaseURL}auth/`
 app.component('login-dropdown', {
     props: {
         theUserInfo: {
@@ -13,11 +12,11 @@ app.component('login-dropdown', {
         `<!-- Login status and button -->
         <div class="auth-controls d-flex align-items-center gap-2">
             <span v-if="theUserInfo" id="loginStatusSpan" class="login-status">
-                Logged in as {{ theUserInfo.username }}
+                {{ theUserInfo.username }}
             </span>
             <!-- Log out button -->
             <button v-if="theUserInfo" type="button" class="btn btn-outline-secondary btn-sm auth-button" @click="logout">
-                Log out
+                Log ud
             </button>
             <!-- Dropdown menu for logging in -->
             <div v-else class="dropdown">
@@ -25,7 +24,7 @@ app.component('login-dropdown', {
                 <button id="loginDropdown" type="button" class="btn btn-primary btn-sm auth-button"
                     data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
                     @click="clearAuthMessage">
-                    Log in / Register
+                    Log ind / Opret
                 </button>
                 <!-- The dropdown -->
                 <div class="dropdown-menu dropdown-menu-end login-dropdown p-3 shadow">
@@ -33,39 +32,47 @@ app.component('login-dropdown', {
                         <button type="button" class="auth-mode-button"
                             :class="{ active: authMode === 'login' }"
                             :aria-pressed="authMode === 'login'" @click="setAuthMode('login')">
-                            Log in
+                            Log ind
                         </button>
                         <button type="button" class="auth-mode-button"
                             :class="{ active: authMode === 'register' }"
                             :aria-pressed="authMode === 'register'" @click="setAuthMode('register')">
-                            Register
+                            Opret
                         </button>
                     </div>
                     <!-- prevent to not reload page on form submit -->
                     <form @submit.prevent="authMode === 'login' ? login() : register()">
-                        <h2 class="auth-heading">{{ authMode === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
+                        <h2 class="auth-heading">{{ authMode === 'login' ? 'Velkommen tilbage' : 'Opret bruger' }}</h2>
                         <p class="auth-description">
-                            {{ authMode === 'login' ? 'Log in to manage your kitchen.' : 'Register to get started with SmartKitchen.' }}
+                            {{ authMode === 'login' ? 'Log ind for at styre dit køkken.' : 'Opret for at bruge SmartKitchen.' }}
                         </p>
                         <div class="mb-3">
-                            <label for="loginUsername" class="form-label">Username</label>
+                            <label for="loginUsername" class="form-label">Brugernavn</label>
                             <input id="loginUsername" v-model.trim="auth.username" class="form-control"
                                 autocomplete="username" required>
                         </div>
                         <div class="mb-3">
-                            <label for="loginPassword" class="form-label">Password</label>
+                            <label for="loginPassword" class="form-label">Kodeord</label>
                             <input id="loginPassword" v-model="auth.password" type="password" class="form-control"
                                 :autocomplete="authMode === 'login' ? 'current-password' : 'new-password'" required>
                         </div>
                         <div v-if="authMode === 'register'" class="mb-3">
-                            <label for="registerEmail" class="form-label">Email (optional)</label>
+                            <label for="confirmPassword" class="form-label">Bekræft kodeord</label>
+                            <input id="confirmPassword" v-model="auth.confirmPassword" type="password"
+                                class="form-control" autocomplete="new-password" required>
+                        </div>
+                        <div v-if="authMode === 'register'" class="mb-3">
+                            <label for="registerEmail" class="form-label">Email (ikke påkrævet)</label>
                             <input id="registerEmail" v-model.trim="auth.email" type="email" class="form-control"
                                 autocomplete="email">
                         </div>
-                        <p v-if="authMessage" id="dropdownAuthMessage" class="auth-message mb-3"
+                        <div v-if="authMessage" id="dropdownAuthMessage" class="auth-message mb-3"
                             :class="authMessageType" role="alert">
-                            {{ authMessage }}
-                        </p>
+                            <ul v-if="Array.isArray(authMessage)" class="mb-0 ps-3">
+                                <li v-for="(message, index) in authMessage" :key="index">{{ message }}</li>
+                            </ul>
+                            <span v-else>{{ authMessage }}</span>
+                        </div>
                         <button type="submit" id="loginButton" class="btn btn-primary w-100 auth-submit"
                             :disabled="isSubmitting">
                             {{ submitButtonText }}
@@ -77,7 +84,7 @@ app.component('login-dropdown', {
         `,
     data() {
         return {
-            auth: { username: '', password: '', email: '' },
+            auth: { username: '', password: '', confirmPassword: '', email: '' },
             authMode: 'login',
             authMessage: '',
             authMessageType: 'error',
@@ -87,9 +94,9 @@ app.component('login-dropdown', {
     computed: {
         submitButtonText() {
             if (this.isSubmitting) {
-                return this.authMode === 'login' ? 'Logging in...' : 'Registering...'
+                return this.authMode === 'login' ? 'Logger ind...' : 'Opretter...'
             }
-            return this.authMode === 'login' ? 'Log in' : 'Create account'
+            return this.authMode === 'login' ? 'Log ind' : 'Opret bruger'
         }
     },
 
@@ -115,9 +122,15 @@ app.component('login-dropdown', {
             this.clearAuthMessage()
         },
         register() {
-            this.isSubmitting = true
             this.authMessage = ''
 
+            if (this.auth.password !== this.auth.confirmPassword) {
+                this.authMessageType = 'error'
+                this.authMessage = 'Kodeord er ikke ens.'
+                return
+            }
+
+            this.isSubmitting = true
             const registration = {
                 username: this.auth.username,
                 password: this.auth.password
@@ -131,7 +144,7 @@ app.component('login-dropdown', {
                 .then(response => {
                     this.authMode = 'login'
                     this.authMessageType = 'success'
-                    this.authMessage = 'Account created. You can now log in.'
+                    this.authMessage = 'Bruger oprettet. Du kan nu logge ind.'
 
                     this.emitLogin(response)
                 })
@@ -150,6 +163,7 @@ app.component('login-dropdown', {
                     }
                     sessionStorage.setItem(tokenName, JSON.stringify(userInfo))
                     this.auth.password = ''
+                    this.auth.confirmPassword = ''
                     this.auth.email = ''
                     bootstrap.Dropdown.getOrCreateInstance(document.getElementById('loginDropdown')).hide()
                     this.$emit('login-event', userInfo)
@@ -181,7 +195,7 @@ app.component('login-dropdown', {
         },
         logout() {
             sessionStorage.removeItem(tokenName)
-            this.auth = { username: '', password: '' }
+            this.auth = { username: '', password: '', confirmPassword: '', email: '' }
             this.authMode = 'login'
             this.clearAuthMessage()
             this.$emit('logout-event')
@@ -190,6 +204,20 @@ app.component('login-dropdown', {
             const responseData = error.response?.data
             if (typeof responseData === 'string') {
                 return responseData
+            }
+            const errors = responseData?.errors
+            if (Array.isArray(errors) || (errors && typeof errors === 'object')) {
+                const errorValues = Array.isArray(errors) ? errors : Object.values(errors)
+                const messages = errorValues
+                    .flatMap(value => Array.isArray(value) ? value : [value])
+                    .filter(message => typeof message === 'string' && message.trim())
+                    .map(message => message.trim())
+                if (messages.length > 1) {
+                    return messages
+                }
+                if (messages.length === 1) {
+                    return messages[0]
+                }
             }
             if (responseData?.title || responseData?.message) {
                 return responseData.title || responseData.message
