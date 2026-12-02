@@ -1,3 +1,4 @@
+// /js/main.js
 const apiBaseURL = 'https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/'
 const recipeURL2 = 'http://localhost:5231/api/recipes/manuel'
 const baseURL = `${apiBaseURL}groceries`
@@ -14,6 +15,7 @@ const app = Vue.createApp({
             groceryList: [],
             ingredientList: [],
             shoppingList: [],
+            madeRecipeIds: [],
             recipeList: [],
             recipeDataIsDemo: false,
             newItem: {
@@ -70,6 +72,7 @@ const app = Vue.createApp({
                 shopping: { eyebrow: 'Husk at købe', title: 'Indkøbsliste', intro: 'Det du mangler til dine valgte opskrifter' },
                 'add-recipe': { eyebrow: 'Ny opskrift', title: 'Tilføj opskrift', intro: 'Gem en ny opskrift til dit digitale køkken' },
                 add: { eyebrow: 'New item', title: 'Add item', intro: 'Tilføj ingredienser til dit digitale køkken' },
+                seneste: { eyebrow: 'Fortidige køkken', title: 'Tidligere opskrifter', intro: 'Se de opskrifter du senest har lavet' },
             }
             return texts[this.currentView] ?? texts.add
         },
@@ -95,6 +98,7 @@ const app = Vue.createApp({
             this.userInfo = null
             this.groceryList = []
             this.shoppingList = []
+            this.madeRecipeIds = []
             this.errorMessage = ''
         },
         shoppingListKey() {
@@ -138,6 +142,27 @@ const app = Vue.createApp({
         clearShoppingList() {
             this.shoppingList = []
             this.saveShoppingList()
+        },
+        markRecipeAsMade(recipe) {
+            if (!this.userInfo?.token) {
+                this.recipeApiError = 'Log ind for at markere en opskrift som lavet.'
+                return
+            }
+
+            axios
+                .post(`${apiBaseURL}PreviouslyMadeRecipe/${recipe.id}`, null, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
+                .then(() => {
+                    this.madeRecipeIds.push(recipe.id)
+                    this.recipeApiError = ''
+                })
+                .catch((error) => {
+                    console.error('markRecipeAsMade failed:', error)
+                    this.recipeApiError = this.getRequestErrorMessage(error)
+                })
         },
         toApiItem(item) {
             return {

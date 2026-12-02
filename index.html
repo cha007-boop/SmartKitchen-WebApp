@@ -54,6 +54,10 @@
                     :available-ingredients="availableIngredients"
                     @submit-recipe="postRecipe">
                 </add-recipe-view>
+
+                <previously-made-recipes v-else-if="currentView === 'seneste'">
+                </previously-made-recipes>
+
                 <add-item-view v-else
                     :is-submitting="isSubmitting"
                     :post-message="postMessage"
@@ -61,6 +65,7 @@
                     :api-configured="apiConfigured"
                     @submit-item="postItem">
                 </add-item-view>
+
             </main>
         </div>
     </div>
@@ -76,6 +81,7 @@
     <script src="./components/AddRecipeView.js"></script>
     <script src="/components/AddItemView.js"></script>
     <script src="/components/loginDropdown.js"></script>
+    <script src="/components/PreviouslyMadeRecipes.js"></script>
 
     <!-- Mount App -->
     <script>

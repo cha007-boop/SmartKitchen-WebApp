@@ -66,9 +66,9 @@ app.component('app-header', {
                     <button
                         type="button"
                         class="view-button btn btn-outline-success"
-                        :class="{ active: currentView === '' }"
-                        :aria-pressed="currentView === ''"
-                        @click="$emit('view-change', '')">
+                        :class="{ active: currentView === 'seneste' }"
+                        :aria-pressed="currentView === 'seneste'"
+                        @click="$emit('view-change', 'seneste')">
                         Seneste lavede opskrifter
                     </button>
                 </nav>
