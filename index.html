@@ -1,3 +1,4 @@
+<!-- /index.html -->
 <!DOCTYPE html>
 <html lang="en">
 
@@ -40,7 +41,8 @@
                 </grocery-table>
                 <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList" :stock="groceryList"
                     :is-demo-data="recipeDataIsDemo" :error-message="recipeApiError"
-                    :shopping-list="shoppingList" @add-to-shopping-list="addToShoppingList">
+                    :shopping-list="shoppingList" :made-recipe-ids="madeRecipeIds"
+                    @add-to-shopping-list="addToShoppingList" @mark-as-made="markRecipeAsMade">
                 </recipe-view>
                 <shopping-list-view v-else-if="currentView === 'shopping'" :shopping-list="shoppingList"
                     :stock="groceryList" @remove-recipe="removeFromShoppingList"
