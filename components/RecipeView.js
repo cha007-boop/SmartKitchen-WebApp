@@ -1,3 +1,4 @@
+// /components/RecipeView.js
 app.component('recipe-view', {
     props: {
         recipes: {
@@ -16,12 +17,16 @@ app.component('recipe-view', {
             type: Array,
             default: () => [],
         },
+        madeRecipeIds: {
+            type: Array,
+            default: () => [],
+        },
         errorMessage: {
             type: String,
             default: '',
         },
     },
-    emits: ['add-to-shopping-list'],
+    emits: ['add-to-shopping-list', 'mark-as-made'],
     data() {
         return {
             nameSearch: '',
@@ -46,6 +51,10 @@ app.component('recipe-view', {
         isOnShoppingList() {
             return Boolean(this.selectedRecipe)
                 && this.shoppingList.some((entry) => entry.id === this.selectedRecipe.id)
+        },
+        isMarkedAsMade() {
+            return Boolean(this.selectedRecipe)
+                && this.madeRecipeIds.includes(this.selectedRecipe.id)
         },
         ingredientOptions() {
             const ingredients = this.recipes.flatMap((recipe) => recipe.ingredients)
@@ -315,6 +324,10 @@ app.component('recipe-view', {
                                     </div>
                                 </div>
                                 <div class="modal-footer py-2">
+                                    <button type="button" class="btn btn-outline-success" :disabled="isMarkedAsMade"
+                                        @click="$emit('mark-as-made', selectedRecipe)">
+                                        {{ isMarkedAsMade ? 'Markeret som lavet' : 'Markér som lavet' }}
+                                    </button>
                                     <button type="button" class="btn btn-success" :disabled="isOnShoppingList"
                                         @click="$emit('add-to-shopping-list', selectedRecipe)">
                                         {{ isOnShoppingList ? 'På indkøbslisten' : 'Tilføj til indkøbsliste' }}

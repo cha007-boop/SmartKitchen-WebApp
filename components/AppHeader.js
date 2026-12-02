@@ -63,6 +63,14 @@ app.component('app-header', {
                         @click="$emit('view-change', 'add-recipe')">
                         Tilføj opskrift
                     </button>
+                    <button
+                        type="button"
+                        class="view-button btn btn-outline-success"
+                        :class="{ active: currentView === 'seneste' }"
+                        :aria-pressed="currentView === 'seneste'"
+                        @click="$emit('view-change', 'seneste')">
+                        Seneste lavede opskrifter
+                    </button>
                 </nav>
                 <slot></slot>
             </div>
