@@ -5,6 +5,7 @@ app.component('previously-made-recipes', {
             recipes: [],
             isLoading: false,
             errorMessage: '',
+            selectedRecipe: null,
         }
     },
     mounted() {
@@ -27,6 +28,8 @@ app.component('previously-made-recipes', {
                 id: recipe.id,
                 name: recipe.name || '',
                 type: recipe.category || 'Andet',
+                description: recipe.instructions || '',
+                imageLink: recipe.thumbnailUrl || recipe.imageLink || '',
                 ingredients: Array.isArray(recipe.ingredientStrings)
                     ? recipe.ingredientStrings
                         .filter((ingredient) => typeof ingredient === 'string' && ingredient.trim())
@@ -92,7 +95,10 @@ app.component('previously-made-recipes', {
                 </div>
                 <div v-else class="row g-3">
                     <article v-for="entry in recipes" :key="entry.id" class="col-md-6 col-lg-4">
-                        <div class="card h-100">
+                        <div class="recipe-result card h-100" role="button" tabindex="0"
+                            :aria-label="'Se opskrift: ' + entry.name"
+                            @click="selectedRecipe = entry"
+                            @keydown.enter="selectedRecipe = entry">
                             <div class="card-body">
                                 <span class="badge rounded-pill text-bg-success-subtle mb-2">{{ entry.type }}</span>
                                 <h4 class="h6 mb-2">{{ entry.name }}</h4>
@@ -107,5 +113,51 @@ app.component('previously-made-recipes', {
                     </article>
                 </div>
             </div>
+
+            <teleport to="body">
+                <div v-if="selectedRecipe">
+                    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
+                        aria-labelledby="previous-recipe-details-title" @click.self="selectedRecipe = null">
+                        <div class="modal-dialog modal-xl modal-dialog-centered">
+                            <div class="modal-content border-0 shadow">
+                                <div class="modal-header py-3">
+                                    <div>
+                                        <span class="badge rounded-pill text-bg-success-subtle mb-1">{{ selectedRecipe.type }}</span>
+                                        <h2 id="previous-recipe-details-title" class="modal-title h4 mb-0">{{ selectedRecipe.name }}</h2>
+                                    </div>
+                                    <button type="button" class="btn-close" aria-label="Luk" @click="selectedRecipe = null"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <div class="row g-4">
+                                        <div v-if="selectedRecipe.imageLink" class="col-md-4">
+                                            <img :src="selectedRecipe.imageLink" :alt="selectedRecipe.name"
+                                                class="img-fluid rounded w-100"
+                                                style="max-height: 220px; object-fit: cover;">
+                                        </div>
+                                        <div :class="selectedRecipe.imageLink ? 'col-md-8' : 'col-12'">
+                                            <h3 class="h6 text-secondary mb-2">Ingredienser</h3>
+                                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                                <span v-for="ingredient in selectedRecipe.ingredients" :key="ingredient"
+                                                    class="ingredient-tag badge rounded-pill">
+                                                    {{ ingredient }}
+                                                </span>
+                                            </div>
+
+                                            <template v-if="selectedRecipe.description">
+                                                <h3 class="h6 text-secondary mb-2">Fremgangsmåde</h3>
+                                                <p class="mb-0">{{ selectedRecipe.description }}</p>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer py-2">
+                                    <button type="button" class="btn btn-outline-secondary" @click="selectedRecipe = null">Luk</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-backdrop fade show"></div>
+                </div>
+            </teleport>
         </section>`,
 })
