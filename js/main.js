@@ -182,8 +182,17 @@ const app = Vue.createApp({
                 return
             }
 
+            if (!this.userInfo?.token) {
+                this.recipeList = []
+                return
+            }
+
             axios
-                .get(recipeURL)
+                .get(recipeURL, {
+                    headers: {
+                        'Authorization': 'Bearer ' + this.userInfo.token
+                    }
+                })
                 .then((response) => {
                     if (!Array.isArray(response.data)) {
                         this.recipeApiError = "API'et returnerede ikke en liste over opskrifter."
