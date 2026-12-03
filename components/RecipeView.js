@@ -9,10 +9,6 @@ app.component('recipe-view', {
             type: Array,
             default: () => [],
         },
-        isDemoData: {
-            type: Boolean,
-            default: false,
-        },
         shoppingList: {
             type: Array,
             default: () => [],
@@ -41,11 +37,11 @@ app.component('recipe-view', {
     computed: {
         stockedIngredients() {
             const names = new Set()
-            this.stock
-                .filter((item) => Number(item.quantity) > 0)
-                .forEach((item) => {
+            for (const item of this.stock) {
+                if (Number(item.quantity) > 0) {
                     names.add(this.normalizeIngredient(item.ingredient))
-                })
+                }
+            }
             return names
         },
         isOnShoppingList() {
@@ -64,30 +60,52 @@ app.component('recipe-view', {
             return [...new Set(this.recipes.map((recipe) => recipe.type))]
                 .sort((first, second) => first.localeCompare(second, 'da'))
         },
+        recipeSearchEntries() {
+            return this.recipes.map((recipe) => {
+                const ingredients = new Set()
+                let missing = 0
+
+                for (const ingredient of recipe.ingredients) {
+                    const normalized = this.normalizeIngredient(ingredient)
+                    ingredients.add(normalized)
+                    if (!this.stockedIngredients.has(normalized)) {
+                        missing += 1
+                    }
+                }
+
+                return {
+                    recipe,
+                    name: recipe.name.toLocaleLowerCase('da'),
+                    ingredients,
+                    missingPercent: recipe.ingredients.length === 0
+                        ? 0
+                        : (missing / recipe.ingredients.length) * 100,
+                }
+            })
+        },
         filteredRecipes() {
             const searchTerm = this.nameSearch.trim().toLocaleLowerCase('da')
             const selectedIngredients = this.activeIngredients.map((ingredient) => this.normalizeIngredient(ingredient))
-            const recipes = this.recipes.filter((recipe) => {
-                const matchesName = recipe.name.toLocaleLowerCase('da').includes(searchTerm)
-                const recipeIngredients = recipe.ingredients.map((ingredient) => this.normalizeIngredient(ingredient))
+            const recipes = this.recipeSearchEntries.filter((entry) => {
+                const matchesName = entry.name.includes(searchTerm)
                 const hasAllIngredients = selectedIngredients.every((ingredient) =>
-                    recipeIngredients.includes(ingredient))
-                const matchesType = this.activeTypes.length === 0 || this.activeTypes.includes(recipe.type)
+                    entry.ingredients.has(ingredient))
+                const matchesType = this.activeTypes.length === 0 || this.activeTypes.includes(entry.recipe.type)
                 return matchesName && hasAllIngredients && matchesType
             })
 
             return recipes.sort((first, second) => {
                 if (this.sortDirection === 'missing') {
-                    const difference = this.missingPercent(first) - this.missingPercent(second)
+                    const difference = first.missingPercent - second.missingPercent
                     if (difference !== 0) {
                         return difference
                     }
-                    return first.name.localeCompare(second.name, 'da')
+                    return first.recipe.name.localeCompare(second.recipe.name, 'da')
                 }
 
-                const order = first.name.localeCompare(second.name, 'da')
+                const order = first.recipe.name.localeCompare(second.recipe.name, 'da')
                 return this.sortDirection === 'asc' ? order : -order
-            })
+            }).map((entry) => entry.recipe)
         },
     },
     methods: {
@@ -119,15 +137,6 @@ app.component('recipe-view', {
                 .split(/\s+/)
                 .map((word) => this.singularize(word))
                 .join(' ')
-        },
-        missingPercent(recipe) {
-            const total = recipe.ingredients.length
-            if (total === 0) {
-                return 0
-            }
-
-            const missing = recipe.ingredients.filter((ingredient) => !this.isInStock(ingredient)).length
-            return (missing / total) * 100
         },
         isInStock(ingredient) {
             return this.stockedIngredients.has(this.normalizeIngredient(ingredient))
@@ -175,7 +184,6 @@ app.component('recipe-view', {
                     <h2 class="h5 mb-1">Opskrifter</h2>
                     <p class="small text-secondary mb-0">Find opskrifter efter ingredienser eller retstype</p>
                 </div>
-                <span v-if="isDemoData" class="badge rounded-pill text-bg-warning">Demodata</span>
             </header>
 
             <div v-if="errorMessage" class="api-notice alert alert-warning mb-0" role="alert">

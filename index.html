@@ -40,7 +40,7 @@
                     @edit-modal-open="updateError = ''">
                 </grocery-table>
                 <recipe-view v-else-if="currentView === 'recipes'" :recipes="recipeList" :stock="groceryList"
-                    :is-demo-data="recipeDataIsDemo" :error-message="recipeApiError"
+                    :error-message="recipeApiError"
                     :shopping-list="shoppingList" :made-recipe-ids="madeRecipeIds"
                     @add-to-shopping-list="addToShoppingList" @mark-as-made="markRecipeAsMade">
                 </recipe-view>

@@ -1,6 +1,5 @@
 // /js/main.js
 const apiBaseURL = 'https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/'
-const recipeURL2 = 'http://localhost:5231/api/recipes'
 const baseURL = `${apiBaseURL}groceries`
 const recipeURL = `${apiBaseURL}recipes`
 const tokenName = 'userInfo'
@@ -12,28 +11,11 @@ const app = Vue.createApp({
             apiConfigured: Boolean(baseURL),
             recipeApiConfigured: Boolean(recipeURL),
             groceryList: [],
-            ingredientList: [],
             shoppingList: [],
             madeRecipeIds: [],
             recipeList: [],
-            recipeDataIsDemo: false,
-            newItem: {
-                id: null,
-                name: '',
-                barcode: '',
-                ingredient: '',
-                quantity: 0,
-            },
-            sortBy: null,
-            sortAscending: true,
-            editingId: null,
-            editItem: null,
             isUpdating: false,
-            deletingId: null,
-            deleteTarget: null,
-            updateMessage: '',
             updateError: '',
-            deleteError: '',
             isRemoving: false,
             removeError: '',
             removeCompleted: 0,
@@ -81,9 +63,6 @@ const app = Vue.createApp({
                 .filter((ingredient) => typeof ingredient === 'string' && ingredient.trim())
                 .map((ingredient) => ingredient.trim()))]
                 .sort((first, second) => first.localeCompare(second, 'da'))
-        },
-        myComputed() {
-            return ''
         },
     },
     methods: {
@@ -225,13 +204,11 @@ const app = Vue.createApp({
                     }
 
                     this.recipeList = response.data.map((recipe) => this.mapRecipe(recipe))
-                    this.recipeDataIsDemo = false
                     this.recipeApiError = ''
                 })
                 .catch((error) => {
                     if (error.response?.status === 404) {
                         this.recipeList = []
-                        this.recipeDataIsDemo = false
                         this.recipeApiError = ''
                         return
                     }
@@ -305,7 +282,6 @@ const app = Vue.createApp({
                         ingredient,
                         quantity: Number(item.quantity),
                     }
-                    this.newItem = { ...this.newItem, ...request }
                     return axios.post(`${baseURL.replace(/\/+$/, '')}/Manuel`, request, {
                         headers: {
                             'Authorization': 'Bearer ' + this.userInfo.token
@@ -403,68 +379,6 @@ const app = Vue.createApp({
                 }
             }
             this.postMessage = message
-            this.newItem = {
-                id: null,
-                name: '',
-                barcode: '',
-                ingredient: '',
-                quantity: 0,
-            }
-        },
-        startEdit(item) {
-            this.editingId = item.id
-            this.editItem = {
-                name: item.name,
-                ingredient: item.ingredient,
-                quantity: item.quantity,
-            }
-            this.updateMessage = ''
-            this.updateError = ''
-        },
-        cancelEdit() {
-            this.editingId = null
-            this.editItem = null
-            this.updateError = ''
-        },
-        putItem() {
-            if (!this.editItem || this.editingId === null) {
-                return
-            }
-
-            this.isUpdating = true
-            this.updateMessage = ''
-            this.updateError = ''
-            const id = this.editingId
-            const updatedItem = { id, ...this.editItem }
-
-            axios
-                .put(`${baseURL}/${id}`, updatedItem, {
-                    headers: {
-                        'Authorization': 'Bearer ' + this.userInfo.token
-                    }
-                })
-                .then((response) => {
-                    const index = this.groceryList.findIndex((item) => item.id === id)
-                    if (index !== -1) {
-                        this.groceryList.splice(index, 1, {
-                            ...this.groceryList[index],
-                            ...(response.data && typeof response.data === 'object'
-                                ? response.data
-                                : updatedItem),
-                        })
-                    }
-                    this.editingId = null
-                    this.editItem = null
-                    this.updateMessage = 'Item updated.'
-                    this.getAll()
-                })
-                .catch((error) => {
-                    console.error('putItem failed:', error)
-                    this.updateError = this.getRequestErrorMessage(error)
-                })
-                .finally(() => {
-                    this.isUpdating = false
-                })
         },
         updateGroceryItem({ item, name, ingredient, quantity }) {
             const updatedQuantity = Number(quantity)
@@ -589,37 +503,6 @@ const app = Vue.createApp({
                 })
                 .finally(() => {
                     this.isRemoving = false
-                })
-        },
-        deleteItem() {
-            const item = this.deleteTarget
-            if (!item) {
-                return
-            }
-
-            this.deletingId = item.id
-            this.deleteError = ''
-
-            axios
-                .delete(`${baseURL}/${item.id}`, {
-                    headers: {
-                        'Authorization': 'Bearer ' + this.userInfo.token
-                    }
-                })
-                .then(() => {
-                    this.groceryList = this.groceryList.filter((grocery) => grocery.id !== item.id)
-                    const modalEl = document.getElementById('deleteModal')
-                    if (modalEl && typeof bootstrap !== 'undefined') {
-                        bootstrap.Modal.getOrCreateInstance(modalEl).hide()
-                    }
-                    this.deleteTarget = null
-                })
-                .catch((error) => {
-                    console.error('deleteItem failed:', error)
-                    this.deleteError = this.getRequestErrorMessage(error)
-                })
-                .finally(() => {
-                    this.deletingId = null
                 })
         },
         getRequestErrorMessage(error) {
