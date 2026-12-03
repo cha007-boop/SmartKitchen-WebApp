@@ -120,6 +120,12 @@ app.component('recipe-view', {
                 .map((word) => this.singularize(word))
                 .join(' ')
         },
+        formatIngredient(recipe, index) {
+            const measure = Array.isArray(recipe.measures) && typeof recipe.measures[index] === 'string'
+                ? recipe.measures[index].trim()
+                : ''
+            return measure ? recipe.ingredients[index] + ' ' + measure : recipe.ingredients[index]
+        },
         missingPercent(recipe) {
             const total = recipe.ingredients.length
             if (total === 0) {
@@ -274,10 +280,10 @@ app.component('recipe-view', {
                                 <h4 class="h6">{{ recipe.name }}</h4>
                                 <p class="small text-secondary mb-2">Ingredienser</p>
                                 <div class="d-flex flex-wrap gap-1">
-                                    <span v-for="ingredient in recipe.ingredients" :key="ingredient"
+                                    <span v-for="(ingredient, index) in recipe.ingredients" :key="index"
                                         class="ingredient-tag badge rounded-pill"
                                         :class="{ 'ingredient-missing': !isInStock(ingredient) }">
-                                        {{ ingredient }}
+                                        {{ formatIngredient(recipe, index) }}
                                     </span>
                                 </div>
                             </div>
@@ -309,10 +315,10 @@ app.component('recipe-view', {
                                         <div :class="selectedRecipe.imageLink ? 'col-md-8' : 'col-12'">
                                             <h3 class="h6 text-secondary mb-2">Ingredienser</h3>
                                             <div class="d-flex flex-wrap gap-2 mb-3">
-                                                <span v-for="ingredient in selectedRecipe.ingredients" :key="ingredient"
+                                                <span v-for="(ingredient, index) in selectedRecipe.ingredients" :key="index"
                                                     class="ingredient-tag badge rounded-pill"
                                                     :class="{ 'ingredient-missing': !isInStock(ingredient) }">
-                                                    {{ ingredient }}
+                                                    {{ formatIngredient(selectedRecipe, index) }}
                                                 </span>
                                             </div>
 

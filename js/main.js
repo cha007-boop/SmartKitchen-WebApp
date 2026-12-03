@@ -131,6 +131,7 @@ const app = Vue.createApp({
                 name: recipe.name,
                 type: recipe.type,
                 ingredients: [...recipe.ingredients],
+                measures: Array.isArray(recipe.measures) ? [...recipe.measures] : [],
             })
             this.saveShoppingList()
         },
@@ -240,17 +241,27 @@ const app = Vue.createApp({
                 })
         },
         mapRecipe(recipe) {
+            const ingredientEntries = Array.isArray(recipe.ingredientStrings)
+                ? recipe.ingredientStrings
+                    .map((ingredient, index) => ({
+                        ingredient,
+                        measure: Array.isArray(recipe.measures)
+                            && typeof recipe.measures[index] === 'string'
+                            ? recipe.measures[index].trim()
+                            : '',
+                    }))
+                    .filter(({ ingredient }) =>
+                        typeof ingredient === 'string' && ingredient.trim())
+                : []
+
             return {
                 id: recipe.id,
                 name: recipe.name || '',
                 type: recipe.category || 'Andet',
                 description: recipe.instructions || '',
                 imageLink: recipe.thumbnailUrl || recipe.imageLink || '',
-                ingredients: Array.isArray(recipe.ingredientStrings)
-                    ? recipe.ingredientStrings.filter((ingredient) =>
-                        typeof ingredient === 'string' && ingredient.trim())
-                        .map((ingredient) => ingredient.trim())
-                    : [],
+                ingredients: ingredientEntries.map(({ ingredient }) => ingredient.trim()),
+                measures: ingredientEntries.map(({ measure }) => measure),
             }
         },
                 async translateToEnglish(text) {

@@ -24,18 +24,34 @@ app.component('previously-made-recipes', {
             }
         },
         mapRecipe(recipe) {
+            const ingredientEntries = Array.isArray(recipe.ingredientStrings)
+                ? recipe.ingredientStrings
+                    .map((ingredient, index) => ({
+                        ingredient,
+                        measure: Array.isArray(recipe.measures)
+                            && typeof recipe.measures[index] === 'string'
+                            ? recipe.measures[index].trim()
+                            : '',
+                    }))
+                    .filter(({ ingredient }) =>
+                        typeof ingredient === 'string' && ingredient.trim())
+                : []
+
             return {
                 id: recipe.id,
                 name: recipe.name || '',
                 type: recipe.category || 'Andet',
                 description: recipe.instructions || '',
                 imageLink: recipe.thumbnailUrl || recipe.imageLink || '',
-                ingredients: Array.isArray(recipe.ingredientStrings)
-                    ? recipe.ingredientStrings
-                        .filter((ingredient) => typeof ingredient === 'string' && ingredient.trim())
-                        .map((ingredient) => ingredient.trim())
-                    : [],
+                ingredients: ingredientEntries.map(({ ingredient }) => ingredient.trim()),
+                measures: ingredientEntries.map(({ measure }) => measure),
             }
+        },
+        formatIngredient(recipe, index) {
+            const measure = Array.isArray(recipe.measures) && typeof recipe.measures[index] === 'string'
+                ? recipe.measures[index].trim()
+                : ''
+            return measure ? recipe.ingredients[index] + ' ' + measure : recipe.ingredients[index]
         },
         loadRecipes() {
             const token = this.getToken()
@@ -103,9 +119,9 @@ app.component('previously-made-recipes', {
                                 <span class="badge rounded-pill text-bg-success-subtle mb-2">{{ entry.type }}</span>
                                 <h4 class="h6 mb-2">{{ entry.name }}</h4>
                                 <div class="d-flex flex-wrap gap-1">
-                                    <span v-for="ingredient in entry.ingredients" :key="ingredient"
+                                    <span v-for="(ingredient, index) in entry.ingredients" :key="index"
                                         class="ingredient-tag badge rounded-pill">
-                                        {{ ingredient }}
+                                        {{ formatIngredient(entry, index) }}
                                     </span>
                                 </div>
                             </div>
@@ -137,9 +153,9 @@ app.component('previously-made-recipes', {
                                         <div :class="selectedRecipe.imageLink ? 'col-md-8' : 'col-12'">
                                             <h3 class="h6 text-secondary mb-2">Ingredienser</h3>
                                             <div class="d-flex flex-wrap gap-2 mb-3">
-                                                <span v-for="ingredient in selectedRecipe.ingredients" :key="ingredient"
+                                                <span v-for="(ingredient, index) in selectedRecipe.ingredients" :key="index"
                                                     class="ingredient-tag badge rounded-pill">
-                                                    {{ ingredient }}
+                                                    {{ formatIngredient(selectedRecipe, index) }}
                                                 </span>
                                             </div>
 

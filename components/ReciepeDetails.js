@@ -17,6 +17,14 @@ app.component('recipe-details', {
     beforeUnmount() {
         document.removeEventListener('keydown', this.onKeydown)
     },
+    methods: {
+        formatIngredient(recipe, index) {
+            const measure = Array.isArray(recipe.measures) && typeof recipe.measures[index] === 'string'
+                ? recipe.measures[index].trim()
+                : ''
+            return measure ? recipe.ingredients[index] + ' ' + measure : recipe.ingredients[index]
+        },
+    },
     template:
         /*html*/
         `<teleport to="body">
@@ -35,9 +43,9 @@ app.component('recipe-details', {
                             <div class="modal-body p-4">
                                 <h3 class="h6 text-secondary mb-3">Ingredienser</h3>
                                 <ul class="list-group list-group-flush">
-                                    <li v-for="ingredient in recipe.ingredients" :key="ingredient"
+                                    <li v-for="(ingredient, index) in recipe.ingredients" :key="index"
                                         class="list-group-item px-0">
-                                        {{ ingredient }}
+                                        {{ formatIngredient(recipe, index) }}
                                     </li>
                                 </ul>
                             </div>

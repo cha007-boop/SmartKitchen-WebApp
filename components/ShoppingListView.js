@@ -56,6 +56,12 @@ app.component('shopping-list-view', {
                 .map((word) => this.singularize(word))
                 .join(' ')
         },
+        formatIngredient(recipe, index) {
+            const measure = Array.isArray(recipe.measures) && typeof recipe.measures[index] === 'string'
+                ? recipe.measures[index].trim()
+                : ''
+            return measure ? recipe.ingredients[index] + ' ' + measure : recipe.ingredients[index]
+        },
         isInStock(ingredient) {
             return this.stockedIngredients.has(this.normalizeIngredient(ingredient))
         },
@@ -94,14 +100,14 @@ app.component('shopping-list-view', {
             // Combine the missing ingredients from every recipe into one list.
             const toBuy = new Map()
             this.shoppingList.forEach((entry) => {
-                entry.ingredients
-                    .filter((ingredient) => !this.isInStock(ingredient))
-                    .forEach((ingredient) => {
+                entry.ingredients.forEach((ingredient, index) => {
+                    if (!this.isInStock(ingredient)) {
                         const key = this.normalizeIngredient(ingredient)
                         if (!toBuy.has(key)) {
-                            toBuy.set(key, ingredient.trim())
+                            toBuy.set(key, this.formatIngredient(entry, index).trim())
                         }
-                    })
+                    }
+                })
             })
             const toBuyList = [...toBuy.values()].sort((first, second) => first.localeCompare(second, 'da'))
 
@@ -119,11 +125,15 @@ app.component('shopping-list-view', {
             addLine('Opskrifter', { bold: true, size: 14, gapAfter: 1 })
             this.shoppingList.forEach((entry) => {
                 addLine(entry.name + ' (' + entry.type + ')', { bold: true })
-                const missing = entry.ingredients.filter((ingredient) => !this.isInStock(ingredient))
+                const missing = entry.ingredients
+                    .map((ingredient, index) => ({ ingredient, index }))
+                    .filter(({ ingredient }) => !this.isInStock(ingredient))
                 if (missing.length === 0) {
                     addLine('Du har alle ingredienser', { indent: 4, size: 10 })
                 } else {
-                    addLine('Mangler: ' + missing.join(', '), { indent: 4, size: 10 })
+                    addLine('Mangler: ' + missing
+                        .map(({ index }) => this.formatIngredient(entry, index))
+                        .join(', '), { indent: 4, size: 10 })
                 }
                 y += 2
             })
@@ -177,10 +187,10 @@ app.component('shopping-list-view', {
                                         : 'Mangler ' + missingCount(entry) + ' af ' + entry.ingredients.length }}
                                 </p>
                                 <div class="d-flex flex-wrap gap-1">
-                                    <span v-for="ingredient in entry.ingredients" :key="ingredient"
+                                    <span v-for="(ingredient, index) in entry.ingredients" :key="index"
                                         class="ingredient-tag badge rounded-pill"
                                         :class="{ 'ingredient-missing': !isInStock(ingredient) }">
-                                        {{ ingredient }}
+                                        {{ formatIngredient(entry, index) }}
                                     </span>
                                 </div>
                             </div>
