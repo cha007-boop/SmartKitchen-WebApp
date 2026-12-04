@@ -19,7 +19,7 @@
 
 <body>
     <div id="app">
-        <div class="container-xl app-shell min-vh-100 d-flex flex-column">
+        <div class="container-xl app-shell mb-3 min-vh-100 d-flex flex-column">
             <app-header :current-view="currentView" :shopping-count="shoppingList.length"
                 @view-change="currentView = $event">
                 <login-dropdown :the-user-info="userInfo" @login-event="login"
