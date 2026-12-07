@@ -262,6 +262,7 @@ const app = Vue.createApp({
                 imageLink: recipe.thumbnailUrl || recipe.imageLink || '',
                 ingredients: ingredientEntries.map(({ ingredient }) => ingredient.trim()),
                 measures: ingredientEntries.map(({ measure }) => measure),
+                userId: recipe.userId || 0
             }
         },
                 async translateToEnglish(text) {

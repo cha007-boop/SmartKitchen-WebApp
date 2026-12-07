@@ -34,6 +34,7 @@ app.component('recipe-view', {
             typeInput: '',
             activeIngredients: [],
             activeTypes: [],
+            showOnlyUserRecipes: false,
             sortDirection: 'missing',
             selectedRecipe: null,
         }
@@ -73,7 +74,9 @@ app.component('recipe-view', {
                 const hasAllIngredients = selectedIngredients.every((ingredient) =>
                     recipeIngredients.includes(ingredient))
                 const matchesType = this.activeTypes.length === 0 || this.activeTypes.includes(recipe.type)
-                return matchesName && hasAllIngredients && matchesType
+                const hasUserId = Number.isFinite(Number(recipe.userId)) && Number(recipe.userId) !== 0
+                const matchesUserId = !this.showOnlyUserRecipes || hasUserId
+                return matchesName && hasAllIngredients && matchesType && matchesUserId
             })
 
             return recipes.sort((first, second) => {
@@ -171,6 +174,7 @@ app.component('recipe-view', {
             this.nameSearch = ''
             this.activeIngredients = []
             this.activeTypes = []
+            this.showOnlyUserRecipes = false
         },
     },
     template:
@@ -234,7 +238,15 @@ app.component('recipe-view', {
                     </div>
                 </div>
 
-                <div v-if="nameSearch.trim() || activeIngredients.length || activeTypes.length"
+                <div class="form-check mt-3">
+                    <input id="recipe-user-filter" v-model="showOnlyUserRecipes" class="form-check-input"
+                        type="checkbox">
+                    <label class="form-check-label" for="recipe-user-filter">
+                        Vis kun brugeropskrifter (userid forskellig fra 0)
+                    </label>
+                </div>
+
+                <div v-if="nameSearch.trim() || activeIngredients.length || activeTypes.length || showOnlyUserRecipes"
                     class="d-flex flex-wrap align-items-center gap-2 mt-3" aria-label="Aktive filtre">
                     <span class="small fw-semibold text-secondary">Aktive filtre:</span>
                     <button v-if="nameSearch.trim()" class="btn btn-sm btn-outline-primary rounded-pill"
@@ -254,6 +266,9 @@ app.component('recipe-view', {
                         @click="removeTypeFilter(type)">
                         {{ type }} <span aria-hidden="true">×</span>
                     </button>
+                    <span v-if="showOnlyUserRecipes" class="badge rounded-pill text-bg-primary">
+                        Brugeropskrifter
+                    </span>
                     <button class="btn btn-sm btn-link" type="button" @click="clearFilters">Ryd søgning og filtre</button>
                 </div>
             </div>
