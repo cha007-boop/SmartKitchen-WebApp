@@ -1,5 +1,6 @@
 // /js/main.js
-const apiBaseURL = 'https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/'
+const apiBaseURL = window.SMARTKITCHEN_API_BASE_URL
+    || 'https://smartkitchenapi20261123093015-g3hmc6hgasf9esh2.italynorth-01.azurewebsites.net/api/'
 const recipeURL2 = 'http://localhost:5231/api/recipes'
 const baseURL = `${apiBaseURL}groceries`
 const recipeURL = `${apiBaseURL}recipes`

@@ -143,7 +143,7 @@ app.component('shopping-list-view', {
     },
     template:
         /*html*/
-        `<section class="shopping-list card shadow-sm border-0" aria-label="Indkøbsliste">
+        `<section id="shoppingListSection" class="shopping-list card shadow-sm border-0" aria-label="Indkøbsliste">
             <header class="card-heading d-flex justify-content-between align-items-center gap-3">
                 <div>
                     <h2 class="h5 mb-1">Indkøbsliste</h2>
@@ -165,7 +165,8 @@ app.component('shopping-list-view', {
             </div>
 
             <div class="p-4">
-                <div v-if="shoppingList.length === 0" class="alert alert-light border mb-0" role="status">
+                <div v-if="shoppingList.length === 0" id="shoppingListEmptyState"
+                    class="alert alert-light border mb-0" role="status">
                     Indkøbslisten er tom. Åbn en opskrift og vælg "Tilføj til indkøbsliste".
                 </div>
                 <div v-else class="row g-3">

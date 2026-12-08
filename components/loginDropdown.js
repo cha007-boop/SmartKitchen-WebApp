@@ -9,17 +9,19 @@ app.component('login-dropdown', {
     },
     template:
         /*html*/
-        `<!-- Login status and button -->
+        `
         <div class="auth-controls d-flex align-items-center gap-2">
             <span v-if="theUserInfo" id="loginStatusSpan" class="login-status">
+            <!-- Login status and button -->
                 {{ theUserInfo.username }}
             </span>
-            <!-- Log out button -->
+            
             <button v-if="theUserInfo" type="button" class="btn btn-outline-secondary btn-sm auth-button" @click="logout">
+            <!-- Log out button -->
                 Log ud
             </button>
-            <!-- Dropdown menu for logging in -->
             <div v-else class="dropdown">
+            <!-- Dropdown menu for logging in -->
                 <!-- This opens the dropdown -->
                 <button id="loginDropdown" type="button" class="btn btn-primary btn-sm auth-button"
                     data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"

@@ -21,7 +21,7 @@ app.component('app-header', {
                 <span>SmartKitchen<span class="text-success">.</span></span>
             </a>
             <div class="header-actions">
-                <nav class="view-switch btn-group" role="group" aria-label="Vælg en visning">
+                <nav id="viewNavigation" class="view-switch btn-group" role="group" aria-label="Vælg en visning">
                     <button
                         type="button"
                         class="view-button btn btn-outline-success"

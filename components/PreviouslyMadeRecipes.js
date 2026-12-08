@@ -109,7 +109,7 @@ app.component('previously-made-recipes', {
                 <div v-else-if="recipes.length === 0" class="alert alert-light border mb-0" role="status">
                     Du har ikke lavet nogen opskrifter endnu.
                 </div>
-                <div v-else class="row g-3">
+                <div v-else id="previousRecipeResults" class="row g-3">
                     <article v-for="entry in recipes" :key="entry.id" class="col-md-6 col-lg-4">
                         <div class="recipe-result card h-100" role="button" tabindex="0"
                             :aria-label="'Se opskrift: ' + entry.name"
@@ -132,7 +132,8 @@ app.component('previously-made-recipes', {
 
             <teleport to="body">
                 <div v-if="selectedRecipe">
-                    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
+                    <div id="previousRecipeDetailsModal" class="modal fade show d-block" tabindex="-1"
+                        role="dialog" aria-modal="true"
                         aria-labelledby="previous-recipe-details-title" @click.self="selectedRecipe = null">
                         <div class="modal-dialog modal-xl modal-dialog-centered">
                             <div class="modal-content border-0 shadow">

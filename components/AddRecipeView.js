@@ -81,7 +81,7 @@ app.component('add-recipe-view', {
                 <p class="small text-secondary mb-0">Udfyld oplysningerne for opskriften</p>
             </div>
 
-            <form class="add-recipe-form p-4" @submit.prevent="submitRecipe">
+            <form id="addRecipeForm" class="add-recipe-form p-4" @submit.prevent="submitRecipe">
                 <div v-if="!apiConfigured" class="api-notice alert alert-info py-2 mb-4" role="status">
                     Opskriften kan først gemmes, når URL-adressen til SmartKitchen-API’en er konfigureret.
                 </div>
@@ -118,7 +118,8 @@ app.component('add-recipe-view', {
                         <p v-if="recipe.ingredients.length === 0" class="small text-secondary mb-0">
                             Tilføj mindst én ingrediens til opskriften.
                         </p>
-                        <ul v-else class="list-unstyled d-flex flex-wrap gap-2 mb-0" aria-label="Opskriftens ingredienser">
+                        <ul v-else id="recipeIngredientList" class="list-unstyled d-flex flex-wrap gap-2 mb-0"
+                            aria-label="Opskriftens ingredienser">
                             <li v-for="ingredient in recipe.ingredients" :key="ingredient"
                                 class="ingredient-tag badge rounded-pill d-inline-flex align-items-center gap-2">
                                 {{ ingredient }}
@@ -130,14 +131,18 @@ app.component('add-recipe-view', {
                     </div>
                 </div>
 
-                <div v-if="validationError" class="alert alert-danger mt-4 mb-0" role="alert">
+                <div v-if="validationError" id="addRecipeValidationError" class="alert alert-danger mt-4 mb-0"
+                    role="alert">
                     {{ validationError }}
                 </div>
-                <div v-if="postMessage" class="alert alert-success mt-4 mb-0" role="status">{{ postMessage }}</div>
+                <div v-if="postMessage" id="addRecipeSuccess" class="alert alert-success mt-4 mb-0" role="status">
+                    {{ postMessage }}
+                </div>
                 <div v-if="postError" class="alert alert-danger mt-4 mb-0" role="alert">{{ postError }}</div>
 
                 <div class="d-flex justify-content-end mt-4">
-                    <button class="btn btn-success px-4" type="submit" :disabled="isSubmitting || !apiConfigured">
+                    <button id="addRecipeSubmit" class="btn btn-success px-4" type="submit"
+                        :disabled="isSubmitting || !apiConfigured">
                         {{ isSubmitting ? 'Gemmer...' : 'Gem opskrift' }}
                     </button>
                 </div>
