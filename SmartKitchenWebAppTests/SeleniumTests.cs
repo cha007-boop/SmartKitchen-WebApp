@@ -158,9 +158,9 @@ public sealed class SeleniumTests
         var quantity = Driver.FindElement(By.Id("item-quantity"));
         quantity.Clear();
         quantity.SendKeys("2");
-        Driver.FindElement(By.CssSelector(".add-item-form button[type='submit']")).Click();
+        Driver.FindElement(By.Id("addItemSubmit")).Click();
 
-        WaitForText(By.CssSelector(".add-item-form .alert-success"), "Item added as");
+        WaitForText(By.Id("addItemSuccess"), "Item added as");
         ClickViewButton("Varer");
         WaitForGroceryRow("Apples");
 
@@ -197,65 +197,65 @@ public sealed class SeleniumTests
     {
         SignIn("recipe-user");
         ClickViewButton("Opskrifter");
-        WaitForCondition(driver => driver.FindElements(By.CssSelector(".recipe-browser article")).Count == 2);
+        WaitForCondition(_ => ResultCardCount("recipeResults") == 2);
 
         var nameSearch = Driver.FindElement(By.Id("recipe-name-search"));
         nameSearch.SendKeys("Pancakes");
-        WaitForCondition(driver => driver.FindElements(By.CssSelector(".recipe-browser article")).Count == 1);
-        Assert.Contains("Pancakes", Driver.FindElement(By.CssSelector(".recipe-browser article")).Text);
+        WaitForCondition(_ => ResultCardCount("recipeResults") == 1);
+        Assert.Contains("Pancakes", Driver.FindElement(RecipeCard("Pancakes")).Text);
         nameSearch.Clear();
 
         Driver.FindElement(By.Id("recipe-ingredient-filter")).SendKeys("flour");
-        ClickButton("Tilføj filter");
-        WaitForCondition(driver => driver.FindElements(By.CssSelector(".recipe-browser article")).Count == 1);
-        Assert.Contains("Pancakes", Driver.FindElement(By.CssSelector(".recipe-browser article")).Text);
+        Driver.FindElement(By.Id("recipeIngredientFilterAdd")).Click();
+        WaitForCondition(_ => ResultCardCount("recipeResults") == 1);
+        Assert.Contains("Pancakes", Driver.FindElement(RecipeCard("Pancakes")).Text);
         ClickButton("Ryd søgning og filtre");
 
         new SelectElement(Driver.FindElement(By.Id("recipe-type-filter"))).SelectByText("Lunch");
-        Driver.FindElement(By.XPath("//select[@id='recipe-type-filter']/following-sibling::button")).Click();
-        WaitForCondition(driver => driver.FindElements(By.CssSelector(".recipe-browser article")).Count == 1);
-        Assert.Contains("Salad", Driver.FindElement(By.CssSelector(".recipe-browser article")).Text);
+        Driver.FindElement(By.Id("recipeTypeFilterAdd")).Click();
+        WaitForCondition(_ => ResultCardCount("recipeResults") == 1);
+        Assert.Contains("Salad", Driver.FindElement(RecipeCard("Salad")).Text);
         ClickButton("Ryd søgning og filtre");
 
         Driver.FindElement(By.Id("recipe-user-filter")).Click();
-        WaitForCondition(driver => driver.FindElements(By.CssSelector(".recipe-browser article")).Count == 1);
-        Assert.Contains("Salad", Driver.FindElement(By.CssSelector(".recipe-browser article")).Text);
+        WaitForCondition(_ => ResultCardCount("recipeResults") == 1);
+        Assert.Contains("Salad", Driver.FindElement(RecipeCard("Salad")).Text);
         Driver.FindElement(By.Id("recipe-user-filter")).Click();
 
-        Driver.FindElement(By.CssSelector("[aria-label='Se opskrift: Pancakes']")).Click();
+        Driver.FindElement(RecipeCard("Pancakes")).Click();
         WaitForText(By.Id("recipe-details-title"), "Pancakes");
-        ClickButtonIn(By.CssSelector("[aria-labelledby='recipe-details-title']"), "Markér som lavet");
-        WaitForText(By.CssSelector("[aria-labelledby='recipe-details-title'] .modal-footer"), "Markeret som lavet");
-        ClickButtonIn(By.CssSelector("[aria-labelledby='recipe-details-title']"), "Tilføj til indkøbsliste");
-        WaitForText(By.CssSelector("[aria-labelledby='recipe-details-title'] .modal-footer"), "På indkøbslisten");
-        Driver.FindElement(By.CssSelector("[aria-labelledby='recipe-details-title'] button[aria-label='Luk']")).Click();
-        WaitForElementHidden(By.CssSelector("[aria-labelledby='recipe-details-title']"));
+        ClickButtonIn(By.Id("recipeDetailsModal"), "Markér som lavet");
+        WaitForText(By.Id("recipeDetailsModal"), "Markeret som lavet");
+        ClickButtonIn(By.Id("recipeDetailsModal"), "Tilføj til indkøbsliste");
+        WaitForText(By.Id("recipeDetailsModal"), "På indkøbslisten");
+        Driver.FindElement(By.XPath("//*[@id='recipeDetailsModal']//button[@aria-label='Luk']")).Click();
+        WaitForElementHidden(By.Id("recipeDetailsModal"));
 
         ClickViewButton("Seneste lavede opskrifter");
-        WaitForElement(By.CssSelector("[aria-label='Se opskrift: Pancakes']"));
-        Driver.FindElement(By.CssSelector("[aria-label='Se opskrift: Pancakes']")).Click();
+        WaitForElement(RecipeCard("Pancakes"));
+        Driver.FindElement(RecipeCard("Pancakes")).Click();
         WaitForText(By.Id("previous-recipe-details-title"), "Pancakes");
-        Driver.FindElement(By.CssSelector("[aria-labelledby='previous-recipe-details-title'] button[aria-label='Luk']")).Click();
-        WaitForElementHidden(By.CssSelector("[aria-labelledby='previous-recipe-details-title']"));
+        Driver.FindElement(By.XPath("//*[@id='previousRecipeDetailsModal']//button[@aria-label='Luk']")).Click();
+        WaitForElementHidden(By.Id("previousRecipeDetailsModal"));
 
         ClickViewButton("Indkøbsliste");
-        WaitForText(By.CssSelector(".shopping-list"), "Pancakes");
-        WaitForText(By.CssSelector(".shopping-list"), "Mangler 1 af 3");
+        WaitForText(By.Id("shoppingListSection"), "Pancakes");
+        WaitForText(By.Id("shoppingListSection"), "Mangler 1 af 3");
         ClickButton("Download som PDF");
         WaitForCondition(_ => _downloadDirectory is not null
             && Directory.GetFiles(_downloadDirectory, "*.pdf").Length == 1);
 
-        Driver.FindElement(By.CssSelector("[aria-label='Fjern Pancakes fra indkøbslisten']")).Click();
-        WaitForText(By.CssSelector(".shopping-list [role='status']"), "Indkøbslisten er tom");
+        Driver.FindElement(By.XPath("//button[@aria-label='Fjern Pancakes fra indkøbslisten']")).Click();
+        WaitForText(By.Id("shoppingListEmptyState"), "Indkøbslisten er tom");
 
         ClickViewButton("Opskrifter");
-        Driver.FindElement(By.CssSelector("[aria-label='Se opskrift: Pancakes']")).Click();
+        Driver.FindElement(RecipeCard("Pancakes")).Click();
         WaitForText(By.Id("recipe-details-title"), "Pancakes");
-        ClickButtonIn(By.CssSelector("[aria-labelledby='recipe-details-title']"), "Tilføj til indkøbsliste");
-        Driver.FindElement(By.CssSelector("[aria-labelledby='recipe-details-title'] button[aria-label='Luk']")).Click();
+        ClickButtonIn(By.Id("recipeDetailsModal"), "Tilføj til indkøbsliste");
+        Driver.FindElement(By.XPath("//*[@id='recipeDetailsModal']//button[@aria-label='Luk']")).Click();
         ClickViewButton("Indkøbsliste");
         ClickButton("Ryd indkøbsliste");
-        WaitForText(By.CssSelector(".shopping-list [role='status']"), "Indkøbslisten er tom");
+        WaitForText(By.Id("shoppingListEmptyState"), "Indkøbslisten er tom");
     }
 
     [TestMethod]
@@ -267,27 +267,29 @@ public sealed class SeleniumTests
         Driver.FindElement(By.Id("recipe-name")).SendKeys("Carrot soup");
         Driver.FindElement(By.Id("recipe-description")).SendKeys("Simmer until tender.");
         Driver.FindElement(By.Id("recipe-type")).SendKeys("Dinner");
-        Driver.FindElement(By.CssSelector(".add-recipe-form button[type='submit']")).Click();
-        WaitForText(By.CssSelector(".add-recipe-form [role='alert']"), "Tilføj mindst én ingrediens.");
+        Driver.FindElement(By.Id("addRecipeSubmit")).Click();
+        WaitForText(By.Id("addRecipeValidationError"), "Tilføj mindst én ingrediens.");
 
         var ingredientInput = Driver.FindElement(By.Id("recipe-ingredient"));
         ingredientInput.SendKeys("Carrots");
         ClickButton("Tilføj ingrediens");
         ingredientInput.SendKeys("carrots");
         ClickButton("Tilføj ingrediens");
-        WaitForCondition(driver => driver.FindElements(By.CssSelector(".add-recipe-form li")).Count == 1);
+        WaitForCondition(_ => Driver.FindElement(By.Id("recipeIngredientList"))
+            .FindElements(By.TagName("li")).Count == 1);
 
+        ingredientInput.Clear();
         ingredientInput.SendKeys("Potatoes");
         ClickButton("Tilføj ingrediens");
-        Driver.FindElement(By.XPath("//li[contains(., 'Potatoes')]//button")).Click();
-        Assert.HasCount(1, Driver.FindElements(By.CssSelector(".add-recipe-form li")));
+        Driver.FindElement(By.XPath("//button[@aria-label='Fjern Potatoes']")).Click();
+        Assert.HasCount(1, Driver.FindElement(By.Id("recipeIngredientList")).FindElements(By.TagName("li")));
 
-        Driver.FindElement(By.CssSelector(".add-recipe-form button[type='submit']")).Click();
-        WaitForText(By.CssSelector(".add-recipe-form .alert-success"), "Opskriften blev gemt.");
+        Driver.FindElement(By.Id("addRecipeSubmit")).Click();
+        WaitForText(By.Id("addRecipeSuccess"), "Opskriften blev gemt.");
         WaitForCondition(_ => Driver.FindElement(By.Id("recipe-name")).GetAttribute("value") == "");
 
         ClickButton("Opskrifter");
-        WaitForElement(By.CssSelector("[aria-label='Se opskrift: Carrot soup']"));
+        WaitForElement(RecipeCard("Carrot soup"));
     }
 
     private void SignIn(string username)
@@ -303,7 +305,7 @@ public sealed class SeleniumTests
     private void OpenLoginDropdown()
     {
         Driver.FindElement(By.Id("loginDropdown")).Click();
-        WaitForElement(By.CssSelector(".login-dropdown.show"));
+        WaitForCondition(_ => Driver.FindElement(By.Id("loginDropdown")).GetAttribute("aria-expanded") == "true");
     }
 
     private void ClickButton(string text)
@@ -315,10 +317,10 @@ public sealed class SeleniumTests
 
     private void ClickViewButton(string text)
     {
-        var selector = By.CssSelector(".view-switch button");
-        WaitForCondition(driver => driver.FindElements(selector)
+        var navigation = By.Id("viewNavigation");
+        WaitForCondition(driver => driver.FindElement(navigation).FindElements(By.TagName("button"))
             .Any(element => element.Displayed && element.Text.Trim().StartsWith(text, StringComparison.Ordinal)));
-        Driver.FindElements(selector)
+        Driver.FindElement(navigation).FindElements(By.TagName("button"))
             .First(element => element.Displayed && element.Text.Trim().StartsWith(text, StringComparison.Ordinal))
             .Click();
     }
@@ -346,7 +348,7 @@ public sealed class SeleniumTests
     private void WaitForElementHidden(By selector)
     {
         WaitForCondition(driver => driver.FindElements(selector)
-            .All(element => !element.GetAttribute("class")!.Split(' ').Contains("show")));
+            .All(element => element.GetAttribute("aria-hidden") == "true"));
     }
 
     private void WaitForModalReady(By selector)
@@ -361,6 +363,17 @@ public sealed class SeleniumTests
     {
         WaitForCondition(driver => driver.FindElements(selector)
             .Any(element => element.Displayed && element.Text.Contains(text, StringComparison.Ordinal)));
+    }
+
+    private int ResultCardCount(string resultsId)
+    {
+        var results = Driver.FindElements(By.Id(resultsId)).FirstOrDefault();
+        return results?.FindElements(By.TagName("article")).Count ?? 0;
+    }
+
+    private static By RecipeCard(string name)
+    {
+        return By.XPath($"//*[@role='button' and @aria-label='Se opskrift: {name}']");
     }
 
     private void WaitForCondition(Func<IWebDriver, bool> condition)

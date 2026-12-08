@@ -209,7 +209,8 @@ app.component('recipe-view', {
                                 <option v-for="ingredient in ingredientOptions" :key="ingredient" :value="ingredient">
                                 </option>
                             </datalist>
-                            <button class="btn btn-outline-success" type="button" :disabled="!ingredientInput.trim()"
+                            <button id="recipeIngredientFilterAdd" class="btn btn-outline-success" type="button"
+                                :disabled="!ingredientInput.trim()"
                                 @click="addIngredientFilter">
                                 Tilføj filter
                             </button>
@@ -222,7 +223,8 @@ app.component('recipe-view', {
                                 <option value="">Vælg retstype</option>
                                 <option v-for="type in typeOptions" :key="type" :value="type">{{ type }}</option>
                             </select>
-                            <button class="btn btn-outline-success" type="button" :disabled="!typeInput"
+                            <button id="recipeTypeFilterAdd" class="btn btn-outline-success" type="button"
+                                :disabled="!typeInput"
                                 @click="addTypeFilter">
                                 Tilføj filter
                             </button>
@@ -284,7 +286,7 @@ app.component('recipe-view', {
                 <div v-if="filteredRecipes.length === 0" class="alert alert-light border mb-0" role="status">
                     Ingen opskrifter matcher søgningen og de valgte filtre.
                 </div>
-                <div v-else class="row g-3">
+                <div v-else id="recipeResults" class="row g-3">
                     <article v-for="recipe in filteredRecipes" :key="recipe.id" class="col-md-6 col-lg-4">
                         <div class="recipe-result card h-100" role="button" tabindex="0"
                             :aria-label="'Se opskrift: ' + recipe.name"
@@ -309,7 +311,8 @@ app.component('recipe-view', {
 
             <teleport to="body">
                 <div v-if="selectedRecipe">
-                    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
+                    <div id="recipeDetailsModal" class="modal fade show d-block" tabindex="-1" role="dialog"
+                        aria-modal="true"
                         aria-labelledby="recipe-details-title" @click.self="selectedRecipe = null">
                         <div class="modal-dialog modal-xl modal-dialog-centered">
                             <div class="modal-content border-0 shadow">
